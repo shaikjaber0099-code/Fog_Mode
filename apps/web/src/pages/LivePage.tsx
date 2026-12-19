@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { formatIstTime } from '@fog-mode/shared';
 import { EmptyTripState } from '../components/EmptyTripState';
+import { NonHeroPlatformStrip } from '../components/NonHeroCatalogCards';
 import { CoachPanel } from '../components/TrainTransition';
 import { makeHeroJourney, useFogMode } from '../context/FogModeContext';
 import { t } from '../i18n/strings';
@@ -198,6 +199,8 @@ export function LivePage({ mobile }: { mobile: boolean }) {
           </div>
         </section>
       </CoachPanel>
+
+      <NonHeroPlatformStrip />
     </div>
   );
 }

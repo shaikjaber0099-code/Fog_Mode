@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { formatIstTime, STATION_BY_CODE } from '@fog-mode/shared';
 import { LiveRouteMap } from '../components/LiveRouteMap';
+import { ExtendedDemoControls } from '../components/ExtendedDemoControls';
+import { NonHeroNextTrains } from '../components/NonHeroCatalogCards';
 import { CoachPanel } from '../components/TrainTransition';
 import { useFogMode } from '../context/FogModeContext';
 import { ALTERNATE_FALLBACKS, BZA_FACILITIES } from '../data/stations';
@@ -301,6 +303,8 @@ export function PlanPage({ mobile }: { mobile: boolean }) {
           onTogglePlatformKnown={togglePlatformKnown}
           onAddDelay={addDelay}
         />
+        <NonHeroNextTrains />
+        <ExtendedDemoControls />
       </CoachPanel>
     </div>
   );

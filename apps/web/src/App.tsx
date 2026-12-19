@@ -23,6 +23,7 @@ import {
   TrainPassCurtain,
 } from './components/TrainTransition';
 import { FogModeProvider, useFogMode } from './context/FogModeContext';
+import { NetworkExtensionProvider } from './context/NetworkExtensionContext';
 import { t } from './i18n/strings';
 
 // Lazy-loaded pages
@@ -36,6 +37,9 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ de
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage })));
 const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const StationsPage = lazy(() => import('./pages/StationsPage').then((m) => ({ default: m.StationsPage })));
+const StationDetailPage = lazy(() => import('./pages/StationDetailPage').then((m) => ({ default: m.StationDetailPage })));
+const TrainDetailPage = lazy(() => import('./pages/TrainDetailPage').then((m) => ({ default: m.TrainDetailPage })));
 
 function routeIndex(pathname: string): number {
   if (pathname.startsWith('/plan')) return 1;
@@ -262,6 +266,14 @@ function RoutedShell() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/stations')}
+              className="hidden rounded-full border px-2.5 py-[3px] text-[10px] font-semibold tracking-[0.08em] sm:inline-block"
+              style={{ background: 'var(--card)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+            >
+              NETWORK
+            </button>
             <span
               className="rounded-full px-2.5 py-[3px] text-[10px] font-semibold tracking-[0.12em]"
               style={{ background: '#E8A317', color: '#1b1400' }}
@@ -321,6 +333,9 @@ function RoutedShell() {
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route path="/history" element={<HistoryPage />} />
                     <Route path="/help" element={<HelpPage />} />
+                    <Route path="/stations" element={<StationsPage />} />
+                    <Route path="/station/:code" element={<StationDetailPage />} />
+                    <Route path="/train/:number" element={<TrainDetailPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
@@ -382,7 +397,9 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <FogModeProvider>
-          <RoutedShell />
+          <NetworkExtensionProvider>
+            <RoutedShell />
+          </NetworkExtensionProvider>
         </FogModeProvider>
       </BrowserRouter>
     </MotionConfig>

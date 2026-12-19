@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { getIstDateString, istTimeToUtc, type WalkingPace } from '@fog-mode/shared';
 import { STATION_DIRECTORY } from '../data/stations';
+import { TripRoutePlannerPanel } from '../components/TripRoutePlannerPanel';
+import { useNetworkExtension } from '../context/NetworkExtensionContext';
 import { useFogMode, type AlertChannelChoice } from '../context/FogModeContext';
 
 function StationAutocomplete({
@@ -14,10 +16,13 @@ function StationAutocomplete({
   value: string;
   onChange: (code: string) => void;
 }) {
+  const { dataSource } = useNetworkExtension();
   const [query, setQuery] = useState(value);
   const [open, setOpen] = useState(false);
 
-  const matches = STATION_DIRECTORY.filter(
+  const allStations = dataSource.getStations().length > 0 ? dataSource.getStations() : STATION_DIRECTORY;
+  const matches = allStations
+    .filter(
     (s) =>
       s.code.toLowerCase().includes(query.toLowerCase()) ||
       s.name.toLowerCase().includes(query.toLowerCase()) ||
@@ -34,7 +39,7 @@ function StationAutocomplete({
           onBlur={() => window.setTimeout(() => setOpen(false), 160)}
           onChange={(e) => {
             setQuery(e.target.value);
-            const exact = STATION_DIRECTORY.find(
+            const exact = allStations.find(
               (s) => s.code.toLowerCase() === e.target.value.trim().toLowerCase(),
             );
             if (exact) onChange(exact.code);
@@ -197,6 +202,23 @@ export function TripNewPage() {
           SIMULATED
         </span>
       </div>
+
+      <TripRoutePlannerPanel
+        onPickPair={(p) => {
+          setFromCode(p.fromCode);
+          setMidCode(p.midCode);
+          setToCode(p.toCode);
+          setTrainANo(p.trainANo);
+          setTrainAName(p.trainAName);
+          setTrainADep(p.trainADep);
+          setTrainAArr(p.trainAArr);
+          setTrainBNo(p.trainBNo);
+          setTrainBName(p.trainBName);
+          setTrainBDep(p.trainBDep);
+          setTrainBArr(p.trainBArr);
+          setStep(2);
+        }}
+      />
 
       <section className="fm-card">
         {/* Progress bar */}

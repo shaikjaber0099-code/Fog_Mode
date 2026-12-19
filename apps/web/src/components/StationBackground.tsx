@@ -1,4 +1,5 @@
 import { useFogMode } from '../context/FogModeContext';
+import { NonHeroStationOverlay } from './NonHeroStationOverlay';
 
 interface StationBackgroundProps {
   src?: string;
@@ -45,6 +46,7 @@ export function StationBackground({ src = '/station.jpg' }: StationBackgroundPro
           transition: 'opacity 300ms ease, background 600ms ease',
         }}
       />
+      <NonHeroStationOverlay />
       <style>{`
         [data-theme="dark"] .station-photo,
         [data-theme="signal"] .station-photo,
