@@ -23,8 +23,5 @@
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@4.71.1"
-  },
-  "dependencies": {
-    "rollup": "npm:@rollup/wasm-node@^4.71.1"
   }
 }
