@@ -1,0 +1,198 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Fog Mode — Train connection guardian (AWS serverless + DynamoDB single table +
+  EventBridge Scheduler + SNS topic-per-urgency + HTTP API).
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: Optional email address to subscribe to Warning and Urgent SNS alert topics.
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Allowed CORS origin for the web app (lock down to Amplify/CloudFront URL in prod).
+
+Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref FogModeTable
+        SNS_INFO_TOPIC_ARN: !Ref InfoAlertTopic
+        SNS_WARNING_TOPIC_ARN: !Ref WarningAlertTopic
+        SNS_URGENT_TOPIC_ARN: !Ref UrgentAlertTopic
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # Single-table DynamoDB (PRD Section 12)
+  # ---------------------------------------------------------------------------
+  FogModeTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  # ---------------------------------------------------------------------------
+  # SNS topics per urgency level
+  # ---------------------------------------------------------------------------
+  InfoAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Fog Mode Info Alerts
+
+  WarningAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Fog Mode Warning Alerts
+
+  UrgentAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Fog Mode Urgent Alerts
+
+  WarningEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertEmail
+    Properties:
+      TopicArn: !Ref WarningAlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  UrgentEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertEmail
+    Properties:
+      TopicArn: !Ref UrgentAlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  # ---------------------------------------------------------------------------
+  # API Gateway HTTP API + Lambda
+  # ---------------------------------------------------------------------------
+  FogModeHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../apps/backend/dist
+      Handler: handlers/api.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogModeTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt InfoAlertTopic.TopicName
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt WarningAlertTopic.TopicName
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt UrgentAlertTopic.TopicName
+      Events:
+        AnyRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /{proxy+}
+            Method: ANY
+        RootRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /
+            Method: ANY
+
+  # ---------------------------------------------------------------------------
+  # EventBridge scheduled Monitor Lambda (every 1 minute)
+  # ---------------------------------------------------------------------------
+  MonitorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../apps/backend/dist
+      Handler: handlers/monitor.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogModeTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt InfoAlertTopic.TopicName
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt WarningAlertTopic.TopicName
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt UrgentAlertTopic.TopicName
+      Events:
+        EveryMinuteSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 minute)
+            Description: Evaluate active Fog Mode journeys every minute.
+
+  MonitorErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Alarm when Fog Mode Monitor Lambda emits errors.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref MonitorFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for Fog Mode HTTP API
+    Value: !Sub "https://${FogModeHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  TableName:
+    Value: !Ref FogModeTable
+  UrgentTopicArn:
+    Value: !Ref UrgentAlertTopic
+  WarningTopicArn:
+    Value: !Ref WarningAlertTopic

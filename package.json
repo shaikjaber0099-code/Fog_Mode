@@ -1,0 +1,24 @@
+{
+  "name": "fog-mode",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Fog Mode — Train connection guardian (AWS serverless + React + Leaflet)",
+  "workspaces": [
+    "packages/shared",
+    "apps/backend",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@fog-mode/shared && npm run build --workspace=@fog-mode/backend && npm run build --workspace=@fog-mode/web",
+    "build:shared": "npm run build --workspace=@fog-mode/shared",
+    "build:backend": "npm run build --workspace=@fog-mode/backend",
+    "build:web": "npm run build --workspace=@fog-mode/web",
+    "test": "npm run test --workspace=@fog-mode/shared",
+    "dev:backend": "npm run dev --workspace=@fog-mode/backend",
+    "dev:web": "npm run dev --workspace=@fog-mode/web",
+    "dev": "node scripts/dev.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

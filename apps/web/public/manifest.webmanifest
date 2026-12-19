@@ -1,0 +1,17 @@
+{
+  "name": "Fog Mode — Train Connection Guardian",
+  "short_name": "Fog Mode",
+  "description": "Uncertainty-aware train connection guardian (SIMULATED demo).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1B2C",
+  "theme_color": "#0E1B2C",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

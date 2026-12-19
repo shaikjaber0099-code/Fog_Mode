@@ -1,0 +1,1036 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #eef2f6;
+  --mist: #f7f9fb;
+  --card: #ffffff;
+  --ink: #0e1b2c;
+  --mute: #5b6b7c;
+  --line: #d5dde6;
+  --safe: #1f9d63;
+  --risk: #e8a317;
+  --crit: #d64045;
+  --idk: #7a8499;
+  --info: #2f6fde;
+  --board-bg: #0e1b2c;
+  --board-ink: #f4ebd0;
+  --flap-bg: #18304d;
+  --st: var(--safe);
+  --on: #ffffff;
+  --edgeo: 0;
+  --fo: 0.2;
+
+  /* Compatibility aliases for Tailwind theme colors */
+  --bg-mist: var(--bg);
+  --bg-fog: var(--line);
+  --bg-surface: var(--card);
+  --ink-navy: var(--ink);
+  --ink-steel: var(--mute);
+  --border-line: var(--line);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1420;
+  --mist: #5c7088;
+  --card: #132033;
+  --ink: #e8eef5;
+  --mute: #93a3b5;
+  --line: #24354a;
+  --safe: #1f9d63;
+  --risk: #e8a317;
+  --crit: #d64045;
+  --idk: #7a8499;
+  --info: #2f6fde;
+  --board-bg: #060e18;
+  --board-ink: #f4ebd0;
+  --flap-bg: #18304d;
+  color-scheme: dark;
+}
+
+:root[data-theme='signal'] {
+  --bg: #120d05;
+  --mist: #8a6a2a;
+  --card: #1e170c;
+  --ink: #f4e3b8;
+  --mute: #b49a62;
+  --line: #3a2e16;
+  --safe: #5fd38d;
+  --risk: #e8a317;
+  --crit: #d64045;
+  --idk: #9a8b72;
+  --info: #ffb020;
+  --board-bg: #050301;
+  --board-ink: #ffb020;
+  --flap-bg: #2a1c06;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 'Inter', system-ui, sans-serif;
+  transition: background 0.6s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-s='SAFE'] {
+  --st: var(--safe);
+  --on: #ffffff;
+  --edgeo: 0;
+}
+body[data-s='AT_RISK'] {
+  --st: var(--risk);
+  --on: #1b1400;
+  --edgeo: 0.16;
+}
+body[data-s='CRITICAL'] {
+  --st: var(--crit);
+  --on: #ffffff;
+  --edgeo: 0.42;
+}
+body[data-s='INSUFFICIENT_DATA'] {
+  --st: var(--idk);
+  --on: #ffffff;
+  --edgeo: 0.1;
+}
+
+/* Status-colored ambient edge glow */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: inset 0 0 90px 8px var(--st);
+  opacity: var(--edgeo);
+  transition: opacity 1s ease, box-shadow 0.8s ease;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Parallax fog layers driven by --fo */
+.fog-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--fo, 0.2);
+  transition: opacity 1.2s ease;
+}
+
+.fog-ambient i {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 55%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--mist), transparent);
+  filter: blur(28px);
+  animation: fm-drift 26s ease-in-out infinite alternate;
+}
+
+.fog-ambient i:nth-child(1) {
+  top: 5%;
+}
+.fog-ambient i:nth-child(2) {
+  top: 45%;
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes fm-drift {
+  to {
+    transform: translateX(14%);
+  }
+}
+
+/* Card & ticket styling matching reference HTML */
+.fm-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 24px -14px rgba(14, 27, 44, 0.35);
+  position: relative;
+  animation: fm-rise 0.55s both;
+}
+
+.fm-card.tk::before,
+.fm-board::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  z-index: 2;
+}
+
+.fm-board {
+  background: var(--board-bg);
+  color: var(--board-ink);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  animation: fm-rise 0.55s both;
+}
+
+@keyframes fm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Split-flap tiles */
+.fm-flap-row {
+  display: flex;
+  font: 700 34px/1 'JetBrains Mono', monospace;
+}
+
+.fm-flap-char {
+  display: inline-block;
+  background: var(--flap-bg);
+  color: var(--board-ink);
+  margin: 0 2px;
+  padding: 6px 7px;
+  border-radius: 5px;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-flap-char::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.fm-flap-flip {
+  display: inline-block;
+  transform-origin: center center;
+  animation: fm-flap 0.36s ease-out;
+}
+
+@keyframes fm-flap {
+  0% {
+    transform: rotateX(-78deg);
+    opacity: 0.72;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+/* Badge lamp pulse */
+.fm-badge {
+  background: var(--st);
+  color: var(--on);
+  font: 700 15px 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.1em;
+  border-radius: 99px;
+  padding: 7px 14px 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+.fm-badge.pulse {
+  animation: fm-pulse 1s ease-out, fm-pop 0.6s ease;
+}
+
+@keyframes fm-pop {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes fm-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--st);
+  }
+  100% {
+    box-shadow: 0 0 0 22px transparent;
+  }
+}
+
+/* Reference gradient buffer meter */
+.fm-meter {
+  position: relative;
+  height: 12px;
+  border-radius: 99px;
+  margin: 22px 4px 8px;
+  background: linear-gradient(
+    90deg,
+    var(--crit) 0% 50%,
+    var(--risk) 50% 58%,
+    var(--safe) 58% 100%
+  );
+  opacity: 0.92;
+}
+
+.fm-meter i {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 3px solid var(--card);
+  background: var(--ink);
+  transition: left 0.9s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.fm-meter i.b {
+  background: var(--card);
+  border-color: var(--ink);
+}
+
+.fm-meter i.c {
+  background: var(--mute);
+}
+
+.fm-meter u {
+  position: absolute;
+  top: -17px;
+  font: 500 10px 'Inter', sans-serif;
+  color: var(--mute);
+  text-decoration: none;
+  transform: translateX(-50%);
+}
+
+/* Buttons matching reference HTML */
+.fm-btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 38px;
+  transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.fm-btn:active {
+  transform: scale(0.96);
+}
+
+.fm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fm-btn.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.fm-btn.go {
+  background: var(--info);
+  color: #ffffff;
+  border-color: var(--info);
+}
+
+:root[data-theme='signal'] .fm-btn.go {
+  color: #1b1400;
+}
+
+/* Reference map container & drifting fog */
+.fm-mapwrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    radial-gradient(circle at 30% 30%, var(--bg), var(--line));
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+}
+
+.fm-mapfog {
+  position: absolute;
+  inset: 0;
+  z-index: 420;
+  pointer-events: none;
+  opacity: var(--fo, 0.2);
+  transition: opacity 1.2s ease;
+  background:
+    radial-gradient(ellipse at 30% 40%, var(--mist), transparent 60%),
+    radial-gradient(ellipse at 80% 70%, var(--mist), transparent 55%);
+  animation: fm-mdrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes fm-mdrift {
+  to {
+    background-position: 30px 10px, -30px -10px;
+    transform: scale(1.08);
+  }
+}
+
+/* Live pulsing train marker */
+.fm-train-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--st);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 0 var(--st);
+  animation: fm-pulse 1.6s infinite;
+}
+
+/* Status flash overlay + shake */
+.fm-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.fm-fx.critical {
+  background: radial-gradient(circle, transparent 30%, rgba(214, 64, 69, 0.6));
+  animation: fm-flash 1.2s ease-out;
+}
+.fm-fx.at_risk {
+  background: radial-gradient(circle, transparent 40%, rgba(232, 163, 23, 0.4));
+  animation: fm-flash 1s ease-out;
+}
+.fm-fx.safe {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72), transparent 70%);
+  animation: fm-flash 1.3s ease-out;
+}
+
+@keyframes fm-flash {
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.fm-shake {
+  animation: fm-shake 0.55s ease;
+}
+
+@keyframes fm-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+/* Splash animation */
+.fm-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0e1b2c;
+  color: #f4ebd0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.fm-splash.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fm-rail {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 22px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.fm-rail b {
+  position: absolute;
+  top: -4px;
+  width: 60px;
+  height: 10px;
+  border-radius: 5px 12px 12px 5px;
+  background: #f4ebd0;
+  animation: fm-run 1.8s ease-in forwards;
+}
+
+@keyframes fm-run {
+  from {
+    left: -70px;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/* Alert item slide in */
+.fm-alert-item {
+  border-left: 4px solid var(--c, var(--info));
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  animation: fm-in 0.4s ease both;
+}
+
+@keyframes fm-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+/* Single-page routed shell (replaces 3-column desktop grid) */
+.fm-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.fm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 18px -14px rgba(14, 27, 44, 0.35);
+}
+
+/* Thin progress bar at bottom of topbar moving like a train on route change */
+.fm-route-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2.5px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fm-route-progress span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, var(--info) 45%, #f4ebd0 100%);
+  will-change: transform, opacity;
+}
+
+.fm-top-tabs {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  position: relative;
+}
+
+.fm-top-tabs::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.fm-top-tabs button {
+  position: relative;
+  height: 100%;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font: 600 13px 'Inter', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s ease;
+}
+
+.fm-top-tabs button:hover {
+  color: var(--ink);
+}
+
+.fm-top-tabs button.on {
+  color: var(--info);
+}
+
+/* Shared layoutId miniature train head + wagon trail along track under active tab */
+.fm-nav-train {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 5px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fm-nav-wagon {
+  width: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--info);
+  opacity: 0.45;
+}
+
+.fm-nav-loco {
+  width: 18px;
+  height: 5px;
+  border-radius: 2px 6px 2px 2px;
+  background: var(--info);
+  box-shadow: 0 0 8px var(--info);
+}
+
+/* Bottom nav bar (mobile < 900px only) */
+.fm-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  width: 100%;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.fm-nav button {
+  position: relative;
+}
+
+.fm-nav .fm-nav-train {
+  bottom: auto;
+  top: 0;
+  align-items: flex-start;
+}
+
+/* Routed main page area */
+.fm-route-main {
+  flex: 1;
+  width: 100%;
+  padding: 20px 16px 96px;
+}
+
+.fm-page-container {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.fm-page-live,
+.fm-page-alerts {
+  max-width: 680px;
+}
+
+.fm-page-plan {
+  max-width: 960px;
+}
+
+.fm-plan-map-slot {
+  height: 46vh;
+  min-height: 290px;
+  max-height: 480px;
+}
+
+@media (min-width: 900px) {
+  .fm-top-tabs {
+    display: flex;
+  }
+
+  .fm-nav {
+    display: none;
+  }
+
+  .fm-route-main {
+    padding: 28px 24px 36px;
+  }
+
+  .fm-plan-map-slot {
+    height: 52vh;
+    min-height: 360px;
+    max-height: 540px;
+  }
+}
+
+/* Full-height "train passing through" page curtain (transform + opacity only) */
+.fm-train-curtain {
+  position: fixed;
+  inset: -4% -6%;
+  z-index: 45;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(14, 27, 44, 0.96) 0%,
+    rgba(18, 34, 56, 0.98) 50%,
+    rgba(14, 27, 44, 0.96) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  will-change: transform, opacity;
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme='signal'] .fm-train-curtain {
+  background: linear-gradient(
+    90deg,
+    rgba(18, 13, 5, 0.97) 0%,
+    rgba(36, 25, 10, 0.98) 50%,
+    rgba(18, 13, 5, 0.97) 100%
+  );
+}
+
+.fm-train-windows {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4vw;
+  padding: 0 6vw;
+}
+
+.fm-window-strip {
+  height: 16vh;
+  max-height: 110px;
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 235, 208, 0.08) 0%,
+    rgba(244, 235, 208, 0.58) 48%,
+    rgba(232, 163, 23, 0.42) 100%
+  );
+  opacity: 0.8;
+}
+
+.fm-train-windows-lower .fm-window-strip {
+  height: 3.5vh;
+  max-height: 22px;
+  border-radius: 6px;
+  opacity: 0.35;
+}
+
+.fm-train-stripe {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--info), #e8a317, transparent);
+  opacity: 0.85;
+}
+
+/* CRITICAL alert single shake */
+.fm-alert-shake-once {
+  animation: fm-alert-shake 0.46s ease-in-out 1;
+}
+
+@keyframes fm-alert-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  45% {
+    transform: translateX(6px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  88% {
+    transform: translateX(2px);
+  }
+}
+
+/* Leaflet SVG polyline self-drawing animation on /plan load */
+.fm-route-draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: fm-draw-line 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fm-route-draw-bg {
+  animation: fm-fade-line 0.7s ease-out both;
+}
+
+@keyframes fm-draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fm-fade-line {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-route-draw {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .fm-alert-shake-once {
+    animation: none;
+  }
+  .geo-pulse-ring {
+    animation: none !important;
+    opacity: 0.45 !important;
+  }
+}
+
+/* GeoMap: dark-mode invert filter + 300ms tile crossfade + layers popover + pulse ring */
+.map-invert .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.geo-map-root .leaflet-tile-pane {
+  transition: opacity 300ms ease, filter 300ms ease;
+}
+
+.geo-map-root .leaflet-layer {
+  transition: opacity 300ms ease;
+}
+
+.fm-layers-popover {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  z-index: 500;
+  width: 204px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+}
+
+.geo-pulse-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.geo-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2.5px solid var(--pulse-c, #d93025);
+  background: transparent;
+  animation: geo-pulse 1.7s ease-out infinite;
+}
+
+.geo-pulse-core {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid var(--pulse-c, #d93025);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes geo-pulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+/* Text size, Fog high-contrast mode, and Reduce motion toggles */
+:root[data-text-size='large'] body {
+  font-size: 17px;
+}
+
+:root[data-fog-boost='on'] body {
+  font-size: 17px;
+  --line: #0e1b2c;
+}
+
+:root[data-theme='dark'][data-fog-boost='on'] body,
+:root[data-theme='signal'][data-fog-boost='on'] body {
+  --line: #f4ebd0;
+}
+
+:root[data-fog-boost='on'] .fm-card {
+  border-width: 2px;
+}
+
+:root[data-reduce-motion='on'] *,
+:root[data-reduce-motion='on'] *::before,
+:root[data-reduce-motion='on'] *::after {
+  animation-duration: 0.01s !important;
+  transition-duration: 0.01s !important;
+}
+
+/* Platform-signal press micro-interaction */
+.fm-btn:active {
+  transform: translateY(1.5px) scale(0.97);
+}
+
+/* Clean PDF print for e-ticket */
+@media print {
+  .fm-topbar,
+  .fm-nav,
+  .fog-ambient,
+  .fm-fx,
+  .fm-splash,
+  .fm-train-curtain,
+  .station-photo {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0e1b2c !important;
+  }
+}
+
+.fm-nav button {
+  flex: 1;
+  padding: 13px 0;
+  background: none;
+  border: 0;
+  font: 600 13px 'Inter', sans-serif;
+  color: var(--mute);
+  position: relative;
+  min-height: 50px;
+}
+
+.fm-nav button.on {
+  color: var(--info);
+}
+
+.fm-nav button.on::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--info);
+}
+
+/* Form inputs */
+.fm-input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 14px 'JetBrains Mono', monospace;
+}
+
+.fm-heading {
+  margin: 0 0 10px;
+  font: 700 17px 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+/* Leaflet tooltip theme integration */
+.leaflet-container {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: transparent;
+}
+
+.leaflet-tooltip {
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  font: 600 11px 'Inter', sans-serif !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+.leaflet-tooltip::before {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
+}
