@@ -8,13 +8,11 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import { AlternativesSheet } from './components/AlternativesSheet';
-import { CoachMarks } from './components/CoachMarks';
 import { CommandPalette } from './components/CommandPalette';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FogCanvas } from './components/FogCanvas';
 import { GuidedDemoBar } from './components/GuidedDemoBar';
 import { OfflineBanner } from './components/OfflineBanner';
-import { OnboardingTour } from './components/OnboardingTour';
 import { StationBackground } from './components/StationBackground';
 import { TicketSkeleton } from './components/TicketSkeleton';
 import {
@@ -155,9 +153,6 @@ function RoutedShell() {
           </div>
         </div>
       </div>
-
-      {/* First-visit 4-step Onboarding Tour */}
-      <OnboardingTour />
 
       {/* Persistent animated Indian train-station background behind all pages */}
       <StationBackground />
@@ -349,8 +344,7 @@ function RoutedShell() {
         </main>
       </div>
 
-      {/* Coach marks after onboarding + 60s guided demo caption bar */}
-      <CoachMarks />
+      {/* 60s guided demo caption bar */}
       <GuidedDemoBar />
 
       {/* Mobile bottom 5-tab navigation (<900px): Live, Plan, Book, Alerts, More */}

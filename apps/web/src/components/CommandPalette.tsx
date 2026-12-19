@@ -14,7 +14,7 @@ interface CmdItem {
  */
 export function CommandPalette() {
   const navigate = useNavigate();
-  const { startGuidedDemo, replayTour, handleCycleTheme, restart } = useFogMode();
+  const { startGuidedDemo, handleCycleTheme, restart } = useFogMode();
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -33,11 +33,10 @@ export function CommandPalette() {
       { id: 'settings', label: 'Settings & preferences', hint: '/settings', run: () => navigate('/settings') },
       { id: 'help', label: 'Help, FAQ & confidence math', hint: '/help', run: () => navigate('/help') },
       { id: 'guided', label: 'Start 60s Guided Demo', hint: 'action', run: () => startGuidedDemo((p) => navigate(p)) },
-      { id: 'tour', label: 'Replay onboarding tour', hint: 'action', run: () => replayTour() },
       { id: 'theme', label: 'Cycle theme (Dawn / Night / Signal)', hint: 'action', run: () => handleCycleTheme() },
       { id: 'restart', label: 'Restart simulation clock (17:00)', hint: 'action', run: () => restart() },
     ],
-    [navigate, startGuidedDemo, replayTour, handleCycleTheme, restart],
+    [navigate, startGuidedDemo, handleCycleTheme, restart],
   );
 
   useEffect(() => {

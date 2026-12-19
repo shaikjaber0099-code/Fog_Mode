@@ -284,8 +284,8 @@ function loadPersisted(): PersistedSlice {
   };
 
   const fallback: PersistedSlice = {
-    onboardingDone: false,
-    coachMarksDone: false,
+    onboardingDone: true,
+    coachMarksDone: true,
     trips: [defaultTrip],
     activeTripId: defaultTrip.journey.id,
     tickets: [],
@@ -880,8 +880,8 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     },
     completeCoachMarks: () => setCoachMarksDone(true),
     replayTour: () => {
-      setOnboardingDone(false);
-      setCoachMarksDone(false);
+      setOnboardingDone(true);
+      setCoachMarksDone(true);
     },
     startGuidedDemo,
     stopGuidedDemo,

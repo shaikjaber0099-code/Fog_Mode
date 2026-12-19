@@ -10,7 +10,6 @@ export function SettingsPage() {
     handleCycleTheme,
     settings,
     updateSettings,
-    replayTour,
     resetDemoData,
     clearAllTrips,
     toast,
@@ -215,16 +214,6 @@ export function SettingsPage() {
       </section>
 
       <section className="fm-card flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            replayTour();
-            navigate('/');
-          }}
-          className="fm-btn"
-        >
-          Replay tour
-        </button>
         <button type="button" onClick={clearAllTrips} className="fm-btn">
           Test empty state
         </button>
