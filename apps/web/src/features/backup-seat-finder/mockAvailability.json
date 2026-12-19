@@ -1,0 +1,81 @@
+{
+  "trains": [
+    {
+      "trainNo": "12723",
+      "name": "Telangana Express",
+      "dep": "18:40",
+      "arr": "01:15",
+      "delayVsPlanMin": 10,
+      "runningDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "chartPrepared": false,
+      "classes": {
+        "SL": { "status": "WL", "seats": 0, "wlPos": 14, "confirmChance": "low" },
+        "3A": { "status": "AVAILABLE", "seats": 12, "wlPos": null, "confirmChance": "high" },
+        "2A": { "status": "AVAILABLE", "seats": 4, "wlPos": null, "confirmChance": "high" },
+        "CC": { "status": "RAC", "seats": 3, "wlPos": null, "confirmChance": "medium" },
+        "GN": { "status": "AVAILABLE", "seats": 40, "wlPos": null, "confirmChance": "high" }
+      }
+    },
+    {
+      "trainNo": "12839",
+      "name": "Chennai Mail",
+      "dep": "19:15",
+      "arr": "02:05",
+      "delayVsPlanMin": 60,
+      "runningDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "chartPrepared": false,
+      "classes": {
+        "SL": { "status": "WL", "seats": 0, "wlPos": 6, "confirmChance": "high" },
+        "3E": { "status": "RAC", "seats": 5, "wlPos": null, "confirmChance": "medium" },
+        "3A": { "status": "AVAILABLE", "seats": 3, "wlPos": null, "confirmChance": "high" },
+        "2A": { "status": "WL", "seats": 0, "wlPos": 4, "confirmChance": "low" },
+        "1A": { "status": "REGRET", "seats": 0, "wlPos": null, "confirmChance": "none" },
+        "2S": { "status": "AVAILABLE", "seats": 18, "wlPos": null, "confirmChance": "high" }
+      }
+    },
+    {
+      "trainNo": "12711",
+      "name": "Pinakini Express",
+      "dep": "19:50",
+      "arr": "02:55",
+      "delayVsPlanMin": 110,
+      "runningDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "chartPrepared": true,
+      "classes": {
+        "CC": { "status": "RAC", "seats": 4, "wlPos": null, "confirmChance": "medium" },
+        "EC": { "status": "REGRET", "seats": 0, "wlPos": null, "confirmChance": "none" },
+        "2S": { "status": "WL", "seats": 0, "wlPos": 21, "confirmChance": "low" },
+        "GN": { "status": "AVAILABLE", "seats": 35, "wlPos": null, "confirmChance": "high" }
+      }
+    },
+    {
+      "trainNo": "12604",
+      "name": "Hyderabad–Chennai SF",
+      "dep": "20:20",
+      "arr": "03:35",
+      "delayVsPlanMin": 150,
+      "runningDays": ["Mon", "Wed", "Fri", "Sun"],
+      "chartPrepared": false,
+      "classes": {
+        "SL": { "status": "RAC", "seats": 8, "wlPos": null, "confirmChance": "medium" },
+        "3A": { "status": "WL", "seats": 0, "wlPos": 9, "confirmChance": "medium" },
+        "2A": { "status": "REGRET", "seats": 0, "wlPos": null, "confirmChance": "none" }
+      }
+    },
+    {
+      "trainNo": "12655",
+      "name": "Navjeevan Express",
+      "dep": "21:05",
+      "arr": "04:20",
+      "delayVsPlanMin": 195,
+      "runningDays": ["Tue", "Thu", "Sat"],
+      "chartPrepared": false,
+      "classes": {
+        "SL": { "status": "AVAILABLE", "seats": 22, "wlPos": null, "confirmChance": "high" },
+        "3A": { "status": "AVAILABLE", "seats": 7, "wlPos": null, "confirmChance": "high" },
+        "2A": { "status": "RAC", "seats": 2, "wlPos": null, "confirmChance": "medium" },
+        "1A": { "status": "AVAILABLE", "seats": 1, "wlPos": null, "confirmChance": "high" }
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { CoachPanel } from '../components/TrainTransition';
 import { ExtraNetworkAlertsCard } from '../components/NonHeroCatalogCards';
+import { BackupOptions } from '../features/backup-seat-finder';
 import { useFogMode } from '../context/FogModeContext';
 import { AlertsScreen } from '../screens/AlertsScreen';
 
@@ -19,6 +20,7 @@ export function AlertsPage({ mobile }: { mobile: boolean }) {
           onOpenAlternatives={() => navigate('/book')}
         />
         <ExtraNetworkAlertsCard />
+        <BackupOptions />
       </CoachPanel>
     </div>
   );
