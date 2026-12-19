@@ -1,33 +1,9 @@
-import fs from 'node:fs';
 import http from 'node:http';
-import path from 'node:path';
 import { URL } from 'node:url';
 import { handleApiRequest } from './apiRouter.js';
 import { MemoryStore } from './memoryStore.js';
 import { MockNotifier } from './notifier.js';
 import { FogModeService } from './service.js';
-
-// Zero-dependency .env loader for local server (reads RAILRADAR_API_KEY server-side)
-function loadDotEnv() {
-  for (const candidate of [
-    path.resolve(process.cwd(), '.env'),
-    path.resolve(process.cwd(), 'apps/backend/.env'),
-    path.resolve(process.cwd(), '../../.env'),
-  ]) {
-    if (!fs.existsSync(candidate)) continue;
-    const content = fs.readFileSync(candidate, 'utf8');
-    for (const line of content.split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('#')) continue;
-      const eq = trimmed.indexOf('=');
-      if (eq <= 0) continue;
-      const key = trimmed.slice(0, eq).trim();
-      const val = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
-      if (!(key in process.env)) process.env[key] = val;
-    }
-  }
-}
-loadDotEnv();
 
 const PORT = Number(process.env.PORT ?? 4000);
 const TICK_INTERVAL_MS = 3_000; // Real-time local monitor tick every 3s (scaled by sim speed)

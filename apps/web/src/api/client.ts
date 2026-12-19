@@ -37,39 +37,8 @@ export interface SearchTrainResult extends ScheduledTrainOption {
   simulated: boolean;
 }
 
-export interface LiveTrainData {
-  trainNumber: string;
-  trainName: string | null;
-  stationCode: string;
-  originCode: string | null;
-  originName: string | null;
-  destinationCode: string | null;
-  runningToday: boolean;
-  startTime: string | null;
-  waitMinutes: number | null;
-  scheduledArrival: string | null;
-  scheduledDeparture: string | null;
-  estimatedArrival: string | null;
-  estimatedDeparture: string | null;
-  delayMinutes: number | null;
-  platform: string | null;
-  currentStationName: string | null;
-  progressRatio: number | null;
-  lastUpdatedUtc: string;
-  source: 'railradar';
-  cached: boolean;
-}
-
 export const api = {
   health: () => request<{ ok: boolean; mode: string; simulated: boolean }>('/health'),
-
-  getLiveTrain: (trainNumber: string, stationCode?: string, date?: string) => {
-    const qs = new URLSearchParams();
-    if (stationCode) qs.set('station', stationCode);
-    if (date) qs.set('date', date);
-    const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return request<LiveTrainData>(`/train/${encodeURIComponent(trainNumber)}${suffix}`);
-  },
 
   getStations: () => request<{ stations: Station[]; simulated: boolean }>('/stations'),
 

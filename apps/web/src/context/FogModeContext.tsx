@@ -9,10 +9,13 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  addMinutesUtc,
+  buildSimulatedUpdate,
+  createInitialSimulationState,
   decideAlert,
+  DEMO_JOURNEY_ID,
   evaluateJourneyRisk,
-  getRoutePolyline,
-  interpolateAlongPolyline,
+  getIstDateString,
   istTimeToUtc,
   rankAlternatives,
   SEED_STATIONS,
@@ -22,12 +25,11 @@ import {
   type DeliveryRecord,
   type HysteresisState,
   type Journey,
-  type NormalizedTrainUpdate,
   type RiskEvaluation,
   type RiskStatus,
+  type SimScenarioId,
   type Station,
 } from '@fog-mode/shared';
-import { api, type LiveTrainData } from '../api/client';
 import { THEME_LABEL, useTheme, type FogTheme } from '../hooks/useTheme';
 import type { Locale } from '../i18n/strings';
 import type { HeroScenario, HeroSpeed } from '../screens/LiveScreen';
@@ -40,7 +42,6 @@ import {
 } from '../utils/extras';
 
 export type AlertChannelChoice = 'in_app' | 'email' | 'sms' | 'whatsapp';
-export type LiveFetchStatus = 'loading' | 'live' | 'error';
 
 export interface SavedTrip {
   journey: Journey;
@@ -142,8 +143,62 @@ const SEED_HISTORY: PastTripRecord[] = [
 ];
 
 const STORAGE_KEY = 'fog-mode-state-v2';
-const LIVE_CACHE_KEY = 'fog-mode-live-cache-v1';
-const REFRESH_INTERVAL_MS = 60_000;
+const LEGACY_LIVE_CACHE_KEY = 'fog-mode-live-cache-v1';
+
+// Simulated hero timeline: starts at 17:00 IST, Train A due 18:00, Train B departs 18:45 (105m window)
+const SIM_BASE_DATE = '2026-12-19';
+const SIM_START_MIN = 17 * 60; // 17:00
+const SIM_MAX_ELAPSED = 45; // runs up to 17:45 IST (45 simulated minutes)
+
+const SCENARIO_MAP: Record<HeroScenario, SimScenarioId> = {
+  creep: 'creeping_delay',
+  recover: 'delay_recovery',
+  stale: 'stale_feed',
+  ontime: 'on_time',
+};
+
+const GUIDED_DEMO_STEPS = [
+  {
+    caption: 'Start: Train 12728 (Godavari Exp) is slightly behind. Status SAFE with clear margin.',
+    path: '/',
+    scenario: 'creep' as HeroScenario,
+    elapsed: 0,
+    delayOverride: null as number | null,
+    progress: 16,
+  },
+  {
+    caption: 'Delay creeps up past 24m. Transfer buffer shrinks and fog thickens → AT RISK.',
+    path: '/',
+    scenario: 'creep' as HeroScenario,
+    elapsed: 6,
+    delayOverride: null as number | null,
+    progress: 40,
+  },
+  {
+    caption: 'Delay hits 45m+. Connection turns CRITICAL — ranked backup trains are ready.',
+    path: '/',
+    scenario: 'creep' as HeroScenario,
+    elapsed: 12,
+    delayOverride: null as number | null,
+    progress: 64,
+  },
+  {
+    caption: 'Plan shows the live simulated map, walking-time estimator, and backup trains.',
+    path: '/plan',
+    scenario: 'creep' as HeroScenario,
+    elapsed: 12,
+    delayOverride: null as number | null,
+    progress: 82,
+  },
+  {
+    caption: 'Alerts logs every status escalation with anti-fatigue suppression.',
+    path: '/alerts',
+    scenario: 'creep' as HeroScenario,
+    elapsed: 12,
+    delayOverride: null as number | null,
+    progress: 100,
+  },
+];
 
 interface PersistedSlice {
   onboardingDone: boolean;
@@ -156,60 +211,37 @@ interface PersistedSlice {
   settings: FogSettings;
 }
 
-interface LiveCacheSlice {
-  trainA: LiveTrainData;
-  trainB: LiveTrainData;
-  savedAtUtc: string;
-}
-
-function getLocalDateStr(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-function getLocalClockHHMM(): string {
-  const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-}
-
-function formatHHMMFromIso(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
 export function fmtMinutes(m: number): string {
   const r = Math.max(0, Math.round(m));
   return `${String(Math.floor(r / 60) % 24).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`;
 }
 
 /**
- * Default real Indian Railways corridor:
- * 12728 Godavari Express (SC -> BZA) connecting to 12622 Tamil Nadu Express (BZA -> MAS).
+ * Default SIMULATED hero corridor:
+ * 12728 Godavari Express (SC -> BZA, 12:20 -> 18:00) connecting to
+ * 12622 Tamil Nadu Express (BZA -> MAS, 18:45 -> 01:05+1).
  */
 export function makeHeroJourney(): Journey {
-  const date = getLocalDateStr();
   return {
-    id: 'live-12728-12622',
-    userId: 'local-user',
+    id: DEMO_JOURNEY_ID,
+    userId: 'demo-user',
     trainA: {
       trainNo: '12728',
       trainName: 'Godavari Express',
       fromCode: 'SC',
       toCode: 'BZA',
-      scheduledDepartureUtc: istTimeToUtc(date, '17:15', 0),
-      scheduledArrivalUtc: istTimeToUtc(date, '22:45', 0),
-      platform: null,
+      scheduledDepartureUtc: istTimeToUtc(SIM_BASE_DATE, '12:20', 0),
+      scheduledArrivalUtc: istTimeToUtc(SIM_BASE_DATE, '18:00', 0),
+      platform: '1',
     },
     trainB: {
       trainNo: '12622',
       trainName: 'Tamil Nadu Express',
       fromCode: 'BZA',
       toCode: 'MAS',
-      scheduledDepartureUtc: istTimeToUtc(date, '00:50', 1),
-      scheduledArrivalUtc: istTimeToUtc(date, '07:05', 1),
-      platform: null,
+      scheduledDepartureUtc: istTimeToUtc(SIM_BASE_DATE, '18:45', 0),
+      scheduledArrivalUtc: istTimeToUtc(SIM_BASE_DATE, '01:05', 1),
+      platform: '4',
     },
     interchangeCode: 'BZA',
     preferences: {
@@ -218,13 +250,28 @@ export function makeHeroJourney(): Journey {
       alertChannel: 'email_and_app',
       email: 'passenger@example.com',
     },
-    status: 'INSUFFICIENT_DATA',
+    status: 'SAFE',
     active: true,
-    simulated: false,
+    simulated: true,
     suppressedAlertCount: 0,
-    createdAtUtc: new Date().toISOString(),
-    updatedAtUtc: new Date().toISOString(),
+    createdAtUtc: istTimeToUtc(SIM_BASE_DATE, '12:00', 0),
+    updatedAtUtc: istTimeToUtc(SIM_BASE_DATE, '17:00', 0),
   };
+}
+
+function getSimStartMinutes(journey: Journey): number {
+  const arrUtc = journey.trainA.scheduledArrivalUtc;
+  const arrIstDate = getIstDateString(arrUtc);
+  const startUtc = addMinutesUtc(arrUtc, -60);
+  const startDate = getIstDateString(startUtc);
+  const ms = Date.parse(startUtc) + 5.5 * 60 * 60 * 1000;
+  const ist = new Date(ms);
+  const hhmm = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  return startDate === arrIstDate ? hhmm : SIM_START_MIN;
+}
+
+function getSimNowUtc(journey: Journey, elapsedSimMinutes: number): string {
+  return addMinutesUtc(journey.trainA.scheduledArrivalUtc, -60 + elapsedSimMinutes);
 }
 
 function loadPersisted(): PersistedSlice {
@@ -237,8 +284,8 @@ function loadPersisted(): PersistedSlice {
   };
 
   const fallback: PersistedSlice = {
-    onboardingDone: true, // keep straight into live view after real-data switch
-    coachMarksDone: true,
+    onboardingDone: false,
+    coachMarksDone: false,
     trips: [defaultTrip],
     activeTripId: defaultTrip.journey.id,
     tickets: [],
@@ -248,13 +295,34 @@ function loadPersisted(): PersistedSlice {
   };
 
   try {
+    // Clean up legacy live-API cache if present
+    localStorage.removeItem(LEGACY_LIVE_CACHE_KEY);
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PersistedSlice>;
+
+    // Migrate any persisted live-mode hero trip back to the simulated hero journey
+    let trips =
+      Array.isArray(parsed.trips) && parsed.trips.length > 0 ? parsed.trips : fallback.trips;
+    let activeTripId = parsed.activeTripId ?? fallback.activeTripId;
+
+    trips = trips.map((tr) => {
+      if (tr.journey.id === 'live-12728-12622') {
+        if (activeTripId === 'live-12728-12622') activeTripId = defaultTrip.journey.id;
+        return defaultTrip;
+      }
+      return tr;
+    });
+
+    if (!trips.some((tr) => tr.journey.id === activeTripId)) {
+      activeTripId = trips[0].journey.id;
+    }
+
     return {
       ...fallback,
       ...parsed,
-      trips: Array.isArray(parsed.trips) && parsed.trips.length > 0 ? parsed.trips : fallback.trips,
+      trips,
+      activeTripId,
       tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
       savedPassengers: Array.isArray(parsed.savedPassengers)
         ? parsed.savedPassengers
@@ -267,140 +335,69 @@ function loadPersisted(): PersistedSlice {
   }
 }
 
-function loadLiveCache(): LiveCacheSlice | null {
-  try {
-    const raw = localStorage.getItem(LIVE_CACHE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as LiveCacheSlice;
-  } catch {
-    return null;
-  }
-}
-
-function buildEmptyEvaluation(journey: Journey, station: Station): RiskEvaluation {
-  const nowUtc = new Date().toISOString();
-  const res = evaluateJourneyRisk({
-    journey,
-    station,
-    nowUtc,
-    update: {
-      trainNo: journey.trainA.trainNo,
-      serviceDate: getLocalDateStr(),
-      scheduledArrivalUtc: journey.trainA.scheduledArrivalUtc,
-      estimatedArrivalUtc: null,
-      delayMinutes: null,
-      updateTimestampUtc: nowUtc,
-      platform: null,
-      trainBPlatform: null,
-      dataQuality: 'MISSING',
-      providerId: 'railradar',
-      simulated: false,
-      providerReliability: 0.5,
-      missingFields: ['estimatedArrivalUtc', 'delayMinutes', 'platform'],
-    },
-  });
-  return res.evaluation;
-}
-
-function evaluateFromLiveData(params: {
+function stepSimulation(params: {
   journey: Journey;
   station: Station;
-  trainA: LiveTrainData;
-  trainB: LiveTrainData;
+  scenario: HeroScenario;
+  elapsed: number;
+  platformKnown: boolean;
+  manualDelayOverride: number | null;
+  atRiskThreshold: number;
   prev: SimSnapshot | null;
 }): {
   snapshot: SimSnapshot;
-  updatedJourney: Journey;
   newAlert: AlertRecord | null;
   statusChanged: boolean;
 } {
-  const { journey, station, trainA, trainB, prev } = params;
-  const nowUtc = new Date().toISOString();
-  const today = getLocalDateStr();
+  const {
+    journey,
+    station,
+    scenario,
+    elapsed,
+    platformKnown,
+    manualDelayOverride,
+    atRiskThreshold,
+    prev,
+  } = params;
 
-  // Build absolute UTC schedules from real API HH:mm responses
-  const aArrUtc = trainA.scheduledArrival
-    ? istTimeToUtc(today, trainA.scheduledArrival, 0)
-    : journey.trainA.scheduledArrivalUtc;
-  const aDepOriginUtc = trainA.startTime
-    ? istTimeToUtc(today, trainA.startTime, 0)
-    : journey.trainA.scheduledDepartureUtc;
+  const simStartMin = getSimStartMinutes(journey);
+  const simMin = simStartMin + elapsed;
+  const nowUtc = getSimNowUtc(journey, elapsed);
 
-  let bDepUtc = trainB.scheduledDeparture
-    ? istTimeToUtc(today, trainB.scheduledDeparture, 0)
-    : journey.trainB.scheduledDepartureUtc;
-  // Handle overnight crossover (e.g. Train A arrives 22:45, Train B leaves 00:50 next day)
-  if (Date.parse(bDepUtc) < Date.parse(aArrUtc) - 6 * 3600_000) {
-    bDepUtc = new Date(Date.parse(bDepUtc) + 24 * 3600_000).toISOString();
+  const simState = createInitialSimulationState(journey.id, nowUtc, SCENARIO_MAP[scenario], 1);
+  simState.elapsedSimMinutes = elapsed;
+  simState.tickCount = Math.round(elapsed);
+  simState.manualDelayOverride = manualDelayOverride;
+  simState.missingPlatformInjected = !platformKnown;
+
+  const update = buildSimulatedUpdate(journey, simState, nowUtc);
+  if (platformKnown && update.dataQuality !== 'OUTAGE') {
+    update.platform = journey.trainA.platform ?? '1';
+    update.trainBPlatform = journey.trainB.platform ?? '4';
+    update.missingFields = update.missingFields.filter((f) => f !== 'platform');
   }
 
-  const updatedJourney: Journey = {
-    ...journey,
-    simulated: false,
-    trainA: {
-      ...journey.trainA,
-      trainName: trainA.trainName ?? journey.trainA.trainName,
-      scheduledDepartureUtc: aDepOriginUtc,
-      scheduledArrivalUtc: aArrUtc,
-      platform: trainA.platform,
+  const effectiveStation: Station = {
+    ...station,
+    transfer: {
+      ...station.transfer,
+      safetyMarginMinutes: atRiskThreshold,
     },
-    trainB: {
-      ...journey.trainB,
-      trainName: trainB.trainName ?? journey.trainB.trainName,
-      scheduledDepartureUtc: bDepUtc,
-      platform: trainB.platform,
-    },
-  };
-
-  const hasDelay = trainA.delayMinutes !== null && Number.isFinite(trainA.delayMinutes);
-  const estArrUtc = hasDelay
-    ? new Date(Date.parse(aArrUtc) + trainA.delayMinutes! * 60_000).toISOString()
-    : null;
-
-  const progress =
-    trainA.progressRatio !== null && Number.isFinite(trainA.progressRatio)
-      ? Math.min(1, Math.max(0, trainA.progressRatio > 1 ? trainA.progressRatio / 100 : trainA.progressRatio))
-      : 0.5;
-  const poly = getRoutePolyline(journey.trainA.fromCode, journey.trainA.toCode);
-  const pos = interpolateAlongPolyline(poly, progress);
-
-  const missing: string[] = [];
-  if (!trainA.platform) missing.push('platform');
-  if (!hasDelay) missing.push('delayMinutes');
-  if (!estArrUtc) missing.push('estimatedArrivalUtc');
-
-  const update: NormalizedTrainUpdate = {
-    trainNo: trainA.trainNumber,
-    serviceDate: today,
-    scheduledArrivalUtc: aArrUtc,
-    estimatedArrivalUtc: estArrUtc,
-    delayMinutes: hasDelay ? trainA.delayMinutes : null,
-    updateTimestampUtc: trainA.lastUpdatedUtc,
-    platform: trainA.platform,
-    trainBPlatform: trainB.platform,
-    currentPosition: pos,
-    currentStationName: trainA.currentStationName,
-    progressRatio: progress,
-    dataQuality: !trainA.runningToday ? 'MISSING' : hasDelay ? 'GOOD' : 'DEGRADED',
-    providerId: 'railradar',
-    simulated: false,
-    providerReliability: 0.92,
-    missingFields: missing,
   };
 
   const riskOut = evaluateJourneyRisk({
-    journey: updatedJourney,
-    station,
+    journey,
+    station: effectiveStation,
     update,
     nowUtc,
     previousDelayHistory: prev?.delayHistory.slice(-4) ?? [],
     hysteresisState: prev?.hysteresis ?? null,
-    evaluationId: `live-${Date.now()}`,
+    evaluationId: `sim-${journey.id}-${Math.round(elapsed)}-${manualDelayOverride ?? 'auto'}`,
   });
 
   const evaluation = riskOut.evaluation;
   const alternatives = rankAlternatives({
-    journey: updatedJourney,
+    journey,
     evaluation,
     freshnessMinutes: Math.round(evaluation.updateAgeMinutes ?? 0),
   });
@@ -412,17 +409,17 @@ function evaluateFromLiveData(params: {
 
   if (prev?.prevEval) {
     const decision = decideAlert({
-      journey: updatedJourney,
+      journey,
       previousEvaluation: prev.prevEval,
       currentEvaluation: evaluation,
       topAlternative: alternatives[0] ?? null,
       recentAlerts: alerts,
       nowUtc,
-      alertId: `alert-${Date.now()}`,
+      alertId: `alert-${Date.now()}-${Math.round(elapsed)}`,
     });
     if (decision.action === 'send' && decision.alert) {
       if (!alerts.some((a) => a.fingerprint === decision.alert!.fingerprint)) {
-        newAlert = { ...decision.alert, simulated: false, deliveryStatus: 'delivered' };
+        newAlert = { ...decision.alert, simulated: true, deliveryStatus: 'delivered' };
         alerts = [newAlert, ...alerts];
         deliveries = [
           {
@@ -434,24 +431,25 @@ function evaluateFromLiveData(params: {
             attempts: 1,
             lastAttemptAtUtc: nowUtc,
             recipient: 'in-app-inbox',
-            simulated: false,
+            simulated: true,
           },
           ...deliveries,
         ];
       } else {
         suppressedCount += 1;
       }
-    } else if (hasDelay) {
+    } else if (update.delayMinutes !== null) {
       suppressedCount += 1;
     }
   }
 
   return {
     snapshot: {
-      simMin: new Date().getHours() * 60 + new Date().getMinutes(),
-      delayHistory: hasDelay
-        ? [...(prev?.delayHistory ?? []), trainA.delayMinutes!].slice(-60)
-        : (prev?.delayHistory ?? []),
+      simMin,
+      delayHistory:
+        update.delayMinutes !== null
+          ? [...(prev?.delayHistory ?? []), update.delayMinutes].slice(-60)
+          : (prev?.delayHistory ?? []),
       hysteresis: riskOut.nextHysteresisState,
       prevEval: evaluation,
       evaluation,
@@ -459,9 +457,8 @@ function evaluateFromLiveData(params: {
       alerts,
       deliveries,
       suppressedCount,
-      prevDelay: trainA.delayMinutes,
+      prevDelay: update.delayMinutes,
     },
-    updatedJourney,
     newAlert,
     statusChanged: Boolean(prev && prev.evaluation.status !== evaluation.status),
   };
@@ -473,14 +470,7 @@ interface FogModeContextValue {
   trips: SavedTrip[];
   stations: Station[];
   snap: SimSnapshot;
-  simClockText: string; // real device local HH:MM
-  liveStatus: LiveFetchStatus;
-  liveError: string | null;
-  lastUpdatedText: string | null;
-  liveTrainA: LiveTrainData | null;
-  liveTrainB: LiveTrainData | null;
-  refreshLiveData: () => Promise<void>;
-  // Preserved store shape for compatibility with Plan / Book / Alerts / Settings
+  simClockText: string;
   scenario: HeroScenario;
   speed: HeroSpeed;
   platformKnown: boolean;
@@ -536,7 +526,6 @@ const FogModeContext = createContext<FogModeContextValue | null>(null);
 export function FogModeProvider({ children }: { children: ReactNode }) {
   const { dark, theme, cycleTheme } = useTheme();
   const initial = useMemo(() => loadPersisted(), []);
-  const cachedLive = useMemo(() => loadLiveCache(), []);
 
   const [stations] = useState<Station[]>(SEED_STATIONS);
   const [onboardingDone, setOnboardingDone] = useState(initial.onboardingDone);
@@ -549,29 +538,13 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<FogSettings>(initial.settings);
   const [selectedBookingTrainNo, setSelectedBookingTrainNo] = useState<string | null>(null);
 
-  // Real device clock updating every second (cleaned up on unmount)
-  const [clockText, setClockText] = useState<string>(() => getLocalClockHHMM());
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setClockText(getLocalClockHHMM());
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // Live API state
-  const [liveStatus, setLiveStatus] = useState<LiveFetchStatus>('loading');
-  const [liveError, setLiveError] = useState<string | null>(null);
-  const [liveTrainA, setLiveTrainA] = useState<LiveTrainData | null>(cachedLive?.trainA ?? null);
-  const [liveTrainB, setLiveTrainB] = useState<LiveTrainData | null>(cachedLive?.trainB ?? null);
-  const [lastUpdatedUtc, setLastUpdatedUtc] = useState<string | null>(
-    cachedLive?.savedAtUtc ?? null,
-  );
-
-  // Preserved UI state
+  // Simulation controls state
   const [scenario, setScenario] = useState<HeroScenario>('creep');
   const [speed, setSpeed] = useState<HeroSpeed>(1);
   const [platformKnown, setPlatformKnown] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [manualDelayOverride, setManualDelayOverride] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true,
@@ -585,6 +558,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const guidedTimerRef = useRef<number | null>(null);
   const [fxClass, setFxClass] = useState('');
   const [shaking, setShaking] = useState(false);
   const openedCritSheetRef = useRef(false);
@@ -593,34 +567,24 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     () => trips.find((tr) => tr.journey.id === activeTripId) ?? trips[0] ?? null,
     [trips, activeTripId],
   );
-  const baseJourney = useMemo(() => activeTrip?.journey ?? makeHeroJourney(), [activeTrip]);
-  const [journey, setJourney] = useState<Journey>(baseJourney);
-  const interchangeStation = STATION_BY_CODE[baseJourney.interchangeCode] ?? SEED_STATIONS[1];
+  const journey = useMemo(() => activeTrip?.journey ?? makeHeroJourney(), [activeTrip]);
+  const interchangeStation = STATION_BY_CODE[journey.interchangeCode] ?? SEED_STATIONS[1];
 
-  const [snap, setSnap] = useState<SimSnapshot>(() => {
-    const emptyEval = buildEmptyEvaluation(baseJourney, interchangeStation);
-    if (cachedLive) {
-      return evaluateFromLiveData({
-        journey: baseJourney,
+  const [snap, setSnap] = useState<SimSnapshot>(
+    () =>
+      stepSimulation({
+        journey,
         station: interchangeStation,
-        trainA: cachedLive.trainA,
-        trainB: cachedLive.trainB,
+        scenario: 'creep',
+        elapsed: 0,
+        platformKnown: false,
+        manualDelayOverride: null,
+        atRiskThreshold: settings.atRiskThreshold,
         prev: null,
-      }).snapshot;
-    }
-    return {
-      simMin: new Date().getHours() * 60 + new Date().getMinutes(),
-      delayHistory: [],
-      hysteresis: null,
-      prevEval: null,
-      evaluation: emptyEval,
-      alternatives: rankAlternatives({ journey: baseJourney, evaluation: emptyEval }),
-      alerts: [],
-      deliveries: [],
-      suppressedCount: 0,
-      prevDelay: null,
-    };
-  });
+      }).snapshot,
+  );
+
+  const finished = elapsed >= SIM_MAX_ELAPSED;
 
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -654,90 +618,72 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     [toast, settings.soundEnabled, settings.hornEnabled],
   );
 
-  // Fetch REAL train data from our backend proxy (/api/train/:number) — ZERO API key in browser!
-  const refreshLiveData = useCallback(async () => {
-    const trainANo = baseJourney.trainA.trainNo;
-    const trainBNo = baseJourney.trainB.trainNo;
-    const interchange = baseJourney.interchangeCode;
-
-    try {
-      const [resA, resB] = await Promise.all([
-        api.getLiveTrain(trainANo, interchange),
-        api.getLiveTrain(trainBNo, interchange),
-      ]);
-
-      if (!resA.runningToday && resA.delayMinutes === null) {
-        setLiveStatus('error');
-        setLiveError(`Train ${trainANo} is not running today or live delay is unavailable.`);
-        return;
-      }
-
-      const nowIso = new Date().toISOString();
-      setLiveTrainA(resA);
-      setLiveTrainB(resB);
-      setPlatformKnown(Boolean(resA.platform && resB.platform));
-      setLastUpdatedUtc(nowIso);
-      setLiveStatus('live');
-      setLiveError(null);
-
-      try {
-        localStorage.setItem(
-          LIVE_CACHE_KEY,
-          JSON.stringify({ trainA: resA, trainB: resB, savedAtUtc: nowIso } satisfies LiveCacheSlice),
-        );
-      } catch {
-        // Ignore quota errors
-      }
+  const evaluateAndStore = useCallback(
+    (opts: {
+      nextJourney?: Journey;
+      nextScenario?: HeroScenario;
+      nextElapsed?: number;
+      nextPlatformKnown?: boolean;
+      nextManualDelay?: number | null;
+      reset?: boolean;
+    }) => {
+      const targetJourney = opts.nextJourney ?? journey;
+      const targetStation = STATION_BY_CODE[targetJourney.interchangeCode] ?? SEED_STATIONS[1];
+      const targetScenario = opts.nextScenario ?? scenario;
+      const targetElapsed = opts.nextElapsed ?? elapsed;
+      const targetPlatformKnown = opts.nextPlatformKnown ?? platformKnown;
+      const targetManualDelay =
+        opts.nextManualDelay !== undefined ? opts.nextManualDelay : manualDelayOverride;
 
       setSnap((prev) => {
-        const result = evaluateFromLiveData({
-          journey: baseJourney,
-          station: interchangeStation,
-          trainA: resA,
-          trainB: resB,
-          prev,
+        const res = stepSimulation({
+          journey: targetJourney,
+          station: targetStation,
+          scenario: targetScenario,
+          elapsed: targetElapsed,
+          platformKnown: targetPlatformKnown,
+          manualDelayOverride: targetManualDelay,
+          atRiskThreshold: settings.atRiskThreshold,
+          prev: opts.reset ? null : prev,
         });
-        setJourney(result.updatedJourney);
-        if (result.statusChanged) {
+        if (!opts.reset && res.statusChanged) {
           window.setTimeout(() => {
-            triggerTransitionFx(result.snapshot.evaluation.status, result.newAlert?.title);
+            triggerTransitionFx(res.snapshot.evaluation.status, res.newAlert?.title);
           }, 0);
         }
-        return result.snapshot;
+        return res.snapshot;
       });
-    } catch (err: unknown) {
-      setLiveStatus('error');
-      const rawMsg = err instanceof Error ? err.message : 'Unable to reach live train API proxy.';
-      setLiveError(
-        rawMsg.includes('RAILRADAR_API_KEY')
-          ? 'Live data unavailable — set RAILRADAR_API_KEY on the backend proxy.'
-          : rawMsg.includes('429')
-            ? 'Live data unavailable — RailRadar API rate limit reached.'
-            : 'Live data unavailable — keeping last known values if available.',
-      );
-    }
-  }, [baseJourney, interchangeStation, triggerTransitionFx]);
+    },
+    [journey, scenario, elapsed, platformKnown, manualDelayOverride, settings.atRiskThreshold, triggerTransitionFx],
+  );
 
-  // Initial fetch + refresh every 60s + refresh on tab focus
+  // Simulation clock loop
   useEffect(() => {
-    refreshLiveData();
-    const interval = window.setInterval(() => {
-      refreshLiveData();
-    }, REFRESH_INTERVAL_MS);
+    if (paused || finished || guidedDemo.active) return;
+    const intervalMs = Math.round(2500 / speed);
+    const id = window.setInterval(() => {
+      setElapsed((prev) => {
+        const next = Math.min(SIM_MAX_ELAPSED, prev + 1);
+        evaluateAndStore({ nextElapsed: next });
+        return next;
+      });
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [paused, finished, speed, guidedDemo.active, evaluateAndStore]);
 
-    const onFocus = () => refreshLiveData();
-    const onVis = () => {
-      if (document.visibilityState === 'visible') refreshLiveData();
-    };
-    window.addEventListener('focus', onFocus);
-    document.addEventListener('visibilitychange', onVis);
+  // Re-evaluate immediately when safety margin threshold changes
+  useEffect(() => {
+    evaluateAndStore({});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.atRiskThreshold]);
 
+  // Cleanup guided demo timer on unmount
+  useEffect(() => {
     return () => {
-      window.clearInterval(interval);
-      window.removeEventListener('focus', onFocus);
-      document.removeEventListener('visibilitychange', onVis);
+      if (guidedTimerRef.current) window.clearTimeout(guidedTimerRef.current);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
-  }, [refreshLiveData]);
+  }, []);
 
   // Persist user data
   useEffect(() => {
@@ -789,6 +735,54 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const stopGuidedDemo = useCallback(() => {
+    if (guidedTimerRef.current) {
+      window.clearTimeout(guidedTimerRef.current);
+      guidedTimerRef.current = null;
+    }
+    setGuidedDemo({ active: false, step: 0, caption: '', progress: 0 });
+  }, []);
+
+  const startGuidedDemo = useCallback(
+    (onNavigate?: (path: string) => void) => {
+      if (guidedTimerRef.current) window.clearTimeout(guidedTimerRef.current);
+      setOnboardingDone(true);
+      setPaused(true);
+      openedCritSheetRef.current = true; // avoid blocking modal during guided tour
+
+      let idx = 0;
+      const runStep = () => {
+        const s = GUIDED_DEMO_STEPS[idx];
+        if (!s) {
+          stopGuidedDemo();
+          setPaused(false);
+          toast('Guided demo complete — explore freely!');
+          return;
+        }
+        setScenario(s.scenario);
+        setElapsed(s.elapsed);
+        setManualDelayOverride(s.delayOverride);
+        evaluateAndStore({
+          nextScenario: s.scenario,
+          nextElapsed: s.elapsed,
+          nextManualDelay: s.delayOverride,
+          reset: idx === 0,
+        });
+        setGuidedDemo({
+          active: true,
+          step: idx,
+          caption: s.caption,
+          progress: s.progress,
+        });
+        onNavigate?.(s.path);
+        idx += 1;
+        guidedTimerRef.current = window.setTimeout(runStep, 12_000);
+      };
+      runStep();
+    },
+    [evaluateAndStore, stopGuidedDemo, toast],
+  );
+
   const unreadAlerts = snap.alerts.filter((a) => !a.read).length;
 
   const value: FogModeContextValue = {
@@ -797,18 +791,12 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     trips,
     stations,
     snap,
-    simClockText: clockText,
-    liveStatus,
-    liveError,
-    lastUpdatedText: formatHHMMFromIso(lastUpdatedUtc),
-    liveTrainA,
-    liveTrainB,
-    refreshLiveData,
+    simClockText: fmtMinutes(snap.simMin),
     scenario,
     speed,
     platformKnown,
     paused,
-    finished: false,
+    finished,
     unreadAlerts,
     dark,
     theme,
@@ -827,22 +815,54 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     selectedBookingTrainNo,
     setSelectedBookingTrainNo,
     setSheetOpen,
-    // Simulation paths disabled — actions refresh real API instead
     selectScenario: (sc) => {
+      openedCritSheetRef.current = false;
       setScenario(sc);
-      refreshLiveData();
-      toast('Live mode active — refreshed real train data');
+      setElapsed(0);
+      setManualDelayOverride(null);
+      setPaused(false);
+      evaluateAndStore({
+        nextScenario: sc,
+        nextElapsed: 0,
+        nextManualDelay: null,
+        reset: true,
+      });
+      toast(`Scenario: ${sc.replace(/_/g, ' ')} (SIMULATED)`);
     },
     restart: () => {
-      refreshLiveData();
-      toast('Refreshed live RailRadar data');
+      openedCritSheetRef.current = false;
+      setElapsed(0);
+      setManualDelayOverride(null);
+      setPaused(false);
+      evaluateAndStore({
+        nextElapsed: 0,
+        nextManualDelay: null,
+        reset: true,
+      });
+      toast('Simulation restarted');
     },
-    togglePause: () => setPaused((p) => !p),
-    cycleSpeed: () => setSpeed((s) => (s === 1 ? 3 : s === 3 ? 8 : 1)),
-    togglePlatformKnown: () => setPlatformKnown((v) => !v),
+    togglePause: () => {
+      if (finished) return;
+      setPaused((p) => !p);
+    },
+    cycleSpeed: () =>
+      setSpeed((s) => {
+        const next: HeroSpeed = s === 1 ? 3 : s === 3 ? 8 : 1;
+        toast(`Simulation speed: ${next}×`);
+        return next;
+      }),
+    togglePlatformKnown: () =>
+      setPlatformKnown((v) => {
+        const next = !v;
+        evaluateAndStore({ nextPlatformKnown: next });
+        toast(next ? 'Platform known: uncertainty reduced' : 'Platform unknown: +8m uncertainty');
+        return next;
+      }),
     addDelay: () => {
-      refreshLiveData();
-      toast('Simulated delay disabled — using real API delay');
+      const nextDelay = Math.max(0, Math.round(snap.prevDelay ?? 0)) + 10;
+      setManualDelayOverride(nextDelay);
+      evaluateAndStore({ nextManualDelay: nextDelay });
+      toast(`Injected +10m delay (now +${nextDelay}m)`);
     },
     markAlertRead: (id) =>
       setSnap((prev) => ({
@@ -863,22 +883,41 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       setOnboardingDone(false);
       setCoachMarksDone(false);
     },
-    startGuidedDemo: () => {
-      refreshLiveData();
-      toast('Refreshed live train feed');
-    },
-    stopGuidedDemo: () => setGuidedDemo({ active: false, step: 0, caption: '', progress: 0 }),
+    startGuidedDemo,
+    stopGuidedDemo,
     addTrip: (trip) => {
+      openedCritSheetRef.current = false;
       setTrips((prev) => [trip, ...prev]);
       setActiveTripId(trip.journey.id);
-      setJourney(trip.journey);
+      setPlatformKnown(trip.knownPlatform);
+      setElapsed(0);
+      setManualDelayOverride(null);
+      setPaused(false);
+      evaluateAndStore({
+        nextJourney: trip.journey,
+        nextPlatformKnown: trip.knownPlatform,
+        nextElapsed: 0,
+        nextManualDelay: null,
+        reset: true,
+      });
       toast(`Saved trip: ${trip.label}`);
     },
     selectTrip: (id) => {
       const found = trips.find((t) => t.journey.id === id);
       if (!found) return;
+      openedCritSheetRef.current = false;
       setActiveTripId(id);
-      setJourney(found.journey);
+      setPlatformKnown(found.knownPlatform);
+      setElapsed(0);
+      setManualDelayOverride(null);
+      setPaused(false);
+      evaluateAndStore({
+        nextJourney: found.journey,
+        nextPlatformKnown: found.knownPlatform,
+        nextElapsed: 0,
+        nextManualDelay: null,
+        reset: true,
+      });
       toast(`Switched to ${found.label}`);
     },
     deleteTrip: (id) =>
@@ -907,9 +946,11 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       toast('Alert snooze cleared');
     },
     resetDemoData: () => {
+      stopGuidedDemo();
       localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(LIVE_CACHE_KEY);
+      localStorage.removeItem(LEGACY_LIVE_CACHE_KEY);
       const fresh = makeHeroJourney();
+      openedCritSheetRef.current = false;
       setTrips([
         {
           journey: fresh,
@@ -920,13 +961,23 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
         },
       ]);
       setActiveTripId(fresh.id);
-      setJourney(fresh);
       setTickets([]);
       setSettings(DEFAULT_SETTINGS);
-      setLiveTrainA(null);
-      setLiveTrainB(null);
-      setLastUpdatedUtc(null);
-      refreshLiveData();
+      setScenario('creep');
+      setSpeed(1);
+      setPlatformKnown(false);
+      setElapsed(0);
+      setManualDelayOverride(null);
+      setPaused(false);
+      evaluateAndStore({
+        nextJourney: fresh,
+        nextScenario: 'creep',
+        nextElapsed: 0,
+        nextPlatformKnown: false,
+        nextManualDelay: null,
+        reset: true,
+      });
+      toast('Demo data reset');
     },
   };
 

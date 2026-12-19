@@ -1,17 +1,17 @@
 import {
+  addMinutesUtc,
+  formatIstTime,
   formatSignedMinutes,
   STATION_BY_CODE,
   type AlternativeTrain,
   type Journey,
   type RiskEvaluation,
 } from '@fog-mode/shared';
-import type { LiveTrainData } from '../api/client';
 import { BufferMeter } from '../components/BufferMeter';
 import { ConfidenceRing } from '../components/ConfidenceRing';
 import { LiveRouteMap } from '../components/LiveRouteMap';
 import { SplitFlapText } from '../components/SplitFlapText';
 import { StatusBadge } from '../components/StatusBadge';
-import type { LiveFetchStatus } from '../context/FogModeContext';
 
 export type HeroScenario = 'creep' | 'recover' | 'stale' | 'ontime';
 export type HeroSpeed = 1 | 3 | 8;
@@ -27,53 +27,47 @@ export function ClockBoardCard({
   journey,
   evaluation,
   simClockText,
-  liveStatus = 'loading',
-  liveError = null,
-  lastUpdatedText = null,
-  liveTrainA = null,
-  liveTrainB = null,
 }: {
   journey: Journey;
   evaluation: RiskEvaluation;
   simClockText: string;
-  liveStatus?: LiveFetchStatus;
-  liveError?: string | null;
-  lastUpdatedText?: string | null;
-  liveTrainA?: LiveTrainData | null;
-  liveTrainB?: LiveTrainData | null;
 }) {
   const fromName =
     STATION_BY_CODE[journey.trainA.fromCode]?.name.replace(' Jn', '') ?? journey.trainA.fromCode;
   const midName =
     STATION_BY_CODE[journey.interchangeCode]?.name.replace(' Jn', '') ?? journey.interchangeCode;
 
-  const isUnavailable = liveStatus === 'error';
-  const staleDim = isUnavailable ? { opacity: 0.6 } : undefined;
+  // Derived purely from simulation state so START / WAIT / DEPART match due / est
+  const aWaitMin = 10;
+  const aStart = formatIstTime(journey.trainA.scheduledDepartureUtc);
+  const aWait = `${aWaitMin}m`;
+  const aDue = formatIstTime(journey.trainA.scheduledArrivalUtc);
+  const aEst = evaluation.estimatedArrivalUtc
+    ? formatIstTime(evaluation.estimatedArrivalUtc)
+    : '--:--';
+  const aDep = formatIstTime(addMinutesUtc(journey.trainA.scheduledArrivalUtc, aWaitMin));
+  const aDepEst = evaluation.estimatedArrivalUtc
+    ? formatIstTime(addMinutesUtc(evaluation.estimatedArrivalUtc, aWaitMin))
+    : '--:--';
 
-  const aStart = liveTrainA?.startTime ?? '--:--';
-  const aWait = liveTrainA?.waitMinutes !== null && liveTrainA?.waitMinutes !== undefined ? `${liveTrainA.waitMinutes}m` : '--';
-  const aDue = liveTrainA?.scheduledArrival ?? '--:--';
-  const aEst = liveTrainA?.estimatedArrival ?? '--:--';
-  const aDep = liveTrainA?.scheduledDeparture ?? '--:--';
-  const aDepEst = liveTrainA?.estimatedDeparture ?? '--:--';
-
-  const bStart = liveTrainB?.startTime ?? '--:--';
-  const bWait = liveTrainB?.waitMinutes !== null && liveTrainB?.waitMinutes !== undefined ? `${liveTrainB.waitMinutes}m` : '--';
-  const bDue = liveTrainB?.scheduledArrival ?? '--:--';
-  const bEst = liveTrainB?.estimatedArrival ?? '--:--';
-  const bDep = liveTrainB?.scheduledDeparture ?? '--:--';
-  const bDepEst = liveTrainB?.estimatedDeparture ?? '--:--';
+  const bWaitMin = 0;
+  const bStart = formatIstTime(journey.trainB.scheduledDepartureUtc);
+  const bWait = `${bWaitMin}m`;
+  const bDue = formatIstTime(journey.trainB.scheduledDepartureUtc);
+  const bEst = bDue;
+  const bDep = bDue;
+  const bDepEst = bEst;
 
   return (
     <section className="fm-board">
       <div className="flex items-end justify-between gap-3">
         <div>
           <div className="mb-1 text-[10px] font-semibold tracking-[0.14em] opacity-65">
-            LOCAL TIME
+            SIMULATED CLOCK · IST
           </div>
           <SplitFlapText text={simClockText} size="lg" />
         </div>
-        <div className="text-right" style={staleDim}>
+        <div className="text-right">
           <div className="mb-1 text-[10px] font-semibold tracking-[0.14em] opacity-65">
             LIKELY SPARE MIN
           </div>
@@ -88,26 +82,10 @@ export function ClockBoardCard({
         </div>
       </div>
 
-      {isUnavailable && (
-        <div
-          role="alert"
-          className="mt-2.5 rounded-lg border px-2.5 py-2 text-[11px] font-medium"
-          style={{
-            background: 'rgba(214,64,69,0.2)',
-            borderColor: 'rgba(214,64,69,0.55)',
-            color: '#FFD1D3',
-          }}
-        >
-          <b>Live data unavailable</b>
-          {liveError ? ` — ${liveError}` : ''}
-          {lastUpdatedText ? ` (last updated ${lastUpdatedText})` : ''}
-        </div>
-      )}
-
       {/* Train A */}
       <div
         className="mt-2.5 flex justify-between gap-2 border-t border-dashed pt-2.5 font-mono text-[12px]"
-        style={{ borderColor: 'rgba(255,255,255,0.2)', ...staleDim }}
+        style={{ borderColor: 'rgba(255,255,255,0.2)' }}
       >
         <div>
           <div>
@@ -141,7 +119,7 @@ export function ClockBoardCard({
       {/* Train B */}
       <div
         className="mt-2.5 flex justify-between gap-2 border-t border-dashed pt-2.5 font-mono text-[12px]"
-        style={{ borderColor: 'rgba(255,255,255,0.2)', ...staleDim }}
+        style={{ borderColor: 'rgba(255,255,255,0.2)' }}
       >
         <div>
           <div>

@@ -85,7 +85,6 @@ function RoutedShell() {
     setSheetOpen,
     handleCycleTheme,
     settings,
-    liveStatus,
   } = useFogMode();
 
   const reduced = Boolean(systemReduced || settings.reduceMotion);
@@ -263,16 +262,13 @@ function RoutedShell() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {liveStatus === 'live' && (
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[10px] font-semibold tracking-[0.12em] text-white"
-                style={{ background: '#1F9D63' }}
-                aria-label="Live RailRadar API data active"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                LIVE
-              </span>
-            )}
+            <span
+              className="rounded-full px-2.5 py-[3px] text-[10px] font-semibold tracking-[0.12em]"
+              style={{ background: '#E8A317', color: '#1b1400' }}
+              aria-label="Simulated data mode active"
+            >
+              {strings.simulatedLabel}
+            </span>
             <button
               type="button"
               onClick={handleCycleTheme}

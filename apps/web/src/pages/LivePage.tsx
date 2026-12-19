@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { formatIstTime } from '@fog-mode/shared';
 import { EmptyTripState } from '../components/EmptyTripState';
-import { TicketSkeleton } from '../components/TicketSkeleton';
 import { CoachPanel } from '../components/TrainTransition';
 import { makeHeroJourney, useFogMode } from '../context/FogModeContext';
 import { t } from '../i18n/strings';
@@ -76,12 +75,7 @@ export function LivePage({ mobile }: { mobile: boolean }) {
     settings,
     updateSettings,
     addTrip,
-    refreshLiveData,
-    liveStatus,
-    liveError,
-    lastUpdatedText,
-    liveTrainA,
-    liveTrainB,
+    startGuidedDemo,
     toast,
   } = useFogMode();
   const s = t(settings.language);
@@ -102,11 +96,6 @@ export function LivePage({ mobile }: { mobile: boolean }) {
     );
   }
 
-  // Loading skeleton on first load (no cached API data yet)
-  if (liveStatus === 'loading' && !liveTrainA) {
-    return <TicketSkeleton />;
-  }
-
   const delayRounded = Math.round(snap.evaluation.delayMinutes ?? 0);
   const etaIst = snap.evaluation.estimatedArrivalUtc
     ? formatIstTime(snap.evaluation.estimatedArrivalUtc)
@@ -120,11 +109,6 @@ export function LivePage({ mobile }: { mobile: boolean }) {
           journey={journey}
           evaluation={snap.evaluation}
           simClockText={simClockText}
-          liveStatus={liveStatus}
-          liveError={liveError}
-          lastUpdatedText={lastUpdatedText}
-          liveTrainA={liveTrainA}
-          liveTrainB={liveTrainB}
         />
       </CoachPanel>
 
@@ -207,9 +191,9 @@ export function LivePage({ mobile }: { mobile: boolean }) {
             <button
               type="button"
               className="fm-btn"
-              onClick={() => refreshLiveData()}
+              onClick={() => startGuidedDemo((path) => navigate(path))}
             >
-              Refresh live data
+              60s Guided demo
             </button>
           </div>
         </section>

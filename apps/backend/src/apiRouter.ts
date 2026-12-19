@@ -6,7 +6,6 @@ import {
   SIMULATION_SCENARIOS,
 } from '@fog-mode/shared';
 import type { FogModeService } from './service.js';
-import { fetchRailRadarTrain } from './railradar.js';
 
 export interface HttpRequest {
   method: string;
@@ -96,21 +95,6 @@ export async function handleApiRequest(
         req.query.date ?? '',
       );
       return json(200, result, corsOrigin);
-    }
-
-    // Live train proxy (RailRadar API — server-side key only, NEVER sent to browser)
-    const liveTrainMatch = path.match(/^\/train\/([^/]+)$/);
-    if (method === 'GET' && liveTrainMatch) {
-      const trainNumber = decodeURIComponent(liveTrainMatch[1]);
-      const result = await fetchRailRadarTrain({
-        trainNumber,
-        stationCode: req.query.station,
-        date: req.query.date,
-      });
-      if (!result.ok) {
-        return json(result.statusCode, { error: result.error }, corsOrigin);
-      }
-      return json(200, result.data, corsOrigin);
     }
 
     // Simulator scenarios metadata
