@@ -86,7 +86,8 @@ async function apiOps(path: string, init?: RequestInit): Promise<Response | null
         ...(init?.headers ?? {}),
       },
     });
-    if (res.status === 404) return null;
+    const ct = res.headers.get('content-type') ?? '';
+    if (res.status === 404 || !ct.includes('application/json')) return null;
     return res;
   } catch {
     return null;

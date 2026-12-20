@@ -30,11 +30,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    authProvider.getSession().then((s) => {
-      if (!active) return;
-      setSession(s);
-      setLoading(false);
-    });
+    authProvider
+      .getSession()
+      .then((s) => {
+        if (!active) return;
+        setSession(s);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSession(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };

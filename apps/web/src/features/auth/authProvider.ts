@@ -70,8 +70,9 @@ async function apiFetch(path: string, init?: RequestInit): Promise<Response | nu
         ...(init?.headers ?? {}),
       },
     });
-    // Treat 404 from static hosts (no backend mounted at /api) as unreachable
-    if (res.status === 404) return null;
+    // Treat 404 or non-JSON responses (e.g. Vercel SPA rewrite returning index.html) as unreachable
+    const ct = res.headers.get('content-type') ?? '';
+    if (res.status === 404 || !ct.includes('application/json')) return null;
     return res;
   } catch {
     return null;
