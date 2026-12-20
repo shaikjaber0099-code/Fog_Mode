@@ -64,3 +64,20 @@ html[data-theme='light'] body {
   -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9));
   mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9));
 }
+
+/* Align legacy LiveScreen & Backup Seat Finder cards/chips with Departure Board tokens */
+.fm-page-container .fm-card,
+.fm-page-container section {
+  border-radius: var(--db-radius-md);
+}
+
+.fm-page-container .tabular,
+.fm-page-container .font-mono {
+  font-family: var(--db-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-top-tabs button.on::after {
+  background: var(--db-accent);
+  height: 2px;
+}
