@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { Lock } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import type { UserRole } from './types';
+
+type AuthMode = 'login' | 'signup';
 
 function GoogleLogoSvg() {
   return (
@@ -16,28 +18,74 @@ function GoogleLogoSvg() {
 }
 
 export function LoginPage() {
+  const navigate = useNavigate();
   const location = useLocation();
-  const { signInWithGoogle } = useAuth();
+  const { signIn, signUp, signInWithGoogle } = useAuth();
 
   const [portal, setPortal] = useState<UserRole>(() => {
     const p = new URLSearchParams(location.search).get('portal');
     if (p === 'admin' || location.pathname.startsWith('/admin')) return 'admin';
     return 'passenger';
   });
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const monoStyle = { fontFamily: "'IBM Plex Mono', monospace" };
   const headingStyle = { fontFamily: "'Barlow Condensed', sans-serif" };
 
   async function handleGoogleLogin() {
     setError(null);
+    setNotice(null);
     setBusy(true);
     try {
       const res = await signInWithGoogle();
       if (!res.ok) {
         setError(res.error ?? 'Could not start Google sign-in.');
       }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCredentialSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    if (portal === 'passenger' && mode === 'signup' && password.length < 8) {
+      setError('Password must be 8+ characters.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const res =
+        portal === 'passenger' && mode === 'signup'
+          ? await signUp(email, password, name)
+          : await signIn(email, password);
+
+      if (!res.ok) {
+        setError(res.error ?? 'Invalid email or password.');
+        return;
+      }
+
+      if (!res.session) {
+        setNotice(res.message ?? 'Check your email to confirm your account, then sign in.');
+        return;
+      }
+
+      if (portal === 'admin' && res.session.user.role !== 'admin') {
+        navigate('/403', { replace: true });
+        return;
+      }
+
+      navigate(portal === 'admin' ? '/admin' : '/live', { replace: true });
     } finally {
       setBusy(false);
     }
@@ -57,6 +105,7 @@ export function LoginPage() {
               onClick={() => {
                 setPortal('passenger');
                 setError(null);
+                setNotice(null);
               }}
               className={`border-b-2 pb-2 text-xs font-semibold uppercase tracking-wider transition ${
                 portal === 'passenger'
@@ -70,7 +119,9 @@ export function LoginPage() {
               type="button"
               onClick={() => {
                 setPortal('admin');
+                setMode('login');
                 setError(null);
+                setNotice(null);
               }}
               className={`border-b-2 pb-2 text-xs font-semibold uppercase tracking-wider transition ${
                 portal === 'admin'
@@ -94,7 +145,7 @@ export function LoginPage() {
                 OPS CONTROL CENTRE
               </h1>
               <p className="mt-1 text-[11px] text-[#9ca3af]" style={monoStyle}>
-                Sign in with an authorised Google account to access operations.
+                Sign in with your administrator credentials.
               </p>
             </div>
           ) : (
@@ -108,24 +159,141 @@ export function LoginPage() {
             </div>
           )}
 
-          {error && (
-            <div
-              className="mb-4 rounded-[4px] border border-[#dc2626] bg-[#7f1d1d]/30 px-3 py-2 text-xs text-[#fecaca]"
-              style={monoStyle}
-            >
-              {error}
-            </div>
+          {/* Google OAuth only on Passenger portal */}
+          {portal === 'passenger' && (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleGoogleLogin}
+                className="mb-4 flex w-full items-center justify-center gap-2.5 rounded-[4px] border border-[#d1d5db] bg-white px-4 py-2.5 text-xs font-semibold text-[#16181a] hover:bg-[#f3f4f6] disabled:opacity-50"
+              >
+                <GoogleLogoSvg />
+                <span>{busy ? 'Redirecting to Google…' : 'Continue with Google'}</span>
+              </button>
+
+              <div
+                className="mb-4 flex items-center gap-2 text-[10px] uppercase tracking-wider text-[#6b7280]"
+                style={monoStyle}
+              >
+                <span className="h-px flex-1 bg-[#2d3136]" />
+                <span>or email</span>
+                <span className="h-px flex-1 bg-[#2d3136]" />
+              </div>
+            </>
           )}
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-2.5 rounded-[4px] border border-[#d1d5db] bg-white px-4 py-2.5 text-xs font-semibold text-[#16181a] hover:bg-[#f3f4f6] disabled:opacity-50"
-          >
-            <GoogleLogoSvg />
-            <span>{busy ? 'Redirecting to Google…' : 'Continue with Google'}</span>
-          </button>
+          {/* Email + Password credentials for both Admin and Passenger */}
+          <form onSubmit={handleCredentialSubmit} className="space-y-3">
+            {portal === 'passenger' && mode === 'signup' && (
+              <label className="block text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]" style={monoStyle}>
+                Full name
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Passenger name"
+                  className="mt-1 w-full rounded-[4px] border border-[#2d3136] bg-[#16181a] px-3 py-2 text-xs text-white outline-none focus:border-[#E8A317]"
+                />
+              </label>
+            )}
+
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]" style={monoStyle}>
+              Email
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@organisation.org"
+                className="mt-1 w-full rounded-[4px] border border-[#2d3136] bg-[#16181a] px-3 py-2 text-xs text-white outline-none focus:border-[#E8A317]"
+              />
+            </label>
+
+            <label className="block text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]" style={monoStyle}>
+              <div className="flex items-center justify-between">
+                <span>Password</span>
+                {portal === 'passenger' && mode === 'signup' && (
+                  <span className="text-[10px] normal-case text-[#6b7280]">8+ characters</span>
+                )}
+              </div>
+              <div className="relative mt-1">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={portal === 'passenger' && mode === 'signup' ? 8 : 6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-[4px] border border-[#2d3136] bg-[#16181a] px-3 py-2 pr-9 text-xs text-white outline-none focus:border-[#E8A317]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9ca3af] hover:text-white"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </label>
+
+            {error && (
+              <div
+                className="rounded-[4px] border border-[#dc2626] bg-[#7f1d1d]/30 px-3 py-2 text-xs text-[#fecaca]"
+                style={monoStyle}
+              >
+                {error}
+              </div>
+            )}
+            {notice && (
+              <div
+                className="rounded-[4px] border border-[#16a34a] bg-[#14532d]/30 px-3 py-2 text-xs text-[#bbf7d0]"
+                style={monoStyle}
+              >
+                {notice}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-[4px] px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition disabled:opacity-50"
+              style={{
+                ...monoStyle,
+                background: '#E8A317',
+                color: '#16181a',
+              }}
+            >
+              {busy
+                ? 'Signing in…'
+                : portal === 'admin'
+                  ? 'Enter Control Room'
+                  : mode === 'signup'
+                    ? 'Create account'
+                    : 'Sign in with email'}
+            </button>
+          </form>
+
+          {portal === 'passenger' && (
+            <div
+              className="mt-4 flex items-center justify-between border-t border-[#2d3136] pt-3 text-[11px] text-[#9ca3af]"
+              style={monoStyle}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setMode((m) => (m === 'login' ? 'signup' : 'login'));
+                  setError(null);
+                  setNotice(null);
+                }}
+                className="hover:text-white hover:underline"
+              >
+                {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
