@@ -8,6 +8,7 @@ import {
   type RiskEvaluation,
 } from '@fog-mode/shared';
 import GeoMap, { type GeoMapMarker } from '../lib/GeoMap';
+import { getCustomStationCoords } from '../features/custom-journey';
 
 interface LiveRouteMapProps {
   journey: Journey;
@@ -64,9 +65,9 @@ export function LiveRouteMap({ journey, evaluation, dark, height = 420 }: LiveRo
   const riskColor = RISK_COLORS[evaluation.status];
 
   const markers = useMemo<GeoMapMarker[]>(() => {
-    const fromSt = STATION_BY_CODE[journey.trainA.fromCode];
-    const midSt = STATION_BY_CODE[journey.interchangeCode];
-    const toSt = STATION_BY_CODE[journey.trainB.toCode];
+    const fromSt = STATION_BY_CODE[journey.trainA.fromCode] ?? getCustomStationCoords(journey.trainA.fromCode);
+    const midSt = STATION_BY_CODE[journey.interchangeCode] ?? getCustomStationCoords(journey.interchangeCode);
+    const toSt = STATION_BY_CODE[journey.trainB.toCode] ?? getCustomStationCoords(journey.trainB.toCode);
     const list: GeoMapMarker[] = [];
 
     if (fromSt) {

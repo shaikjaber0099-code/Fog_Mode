@@ -22,6 +22,7 @@ import {
 } from './components/TrainTransition';
 import { FogModeProvider, useFogMode } from './context/FogModeContext';
 import { NetworkExtensionProvider } from './context/NetworkExtensionContext';
+import { CustomJourneyHydrator } from './features/custom-journey';
 import { t } from './i18n/strings';
 
 // Lazy-loaded pages
@@ -391,6 +392,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <FogModeProvider>
+          <CustomJourneyHydrator />
           <NetworkExtensionProvider>
             <RoutedShell />
           </NetworkExtensionProvider>

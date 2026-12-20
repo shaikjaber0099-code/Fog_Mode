@@ -2,12 +2,13 @@ import { useNavigate } from 'react-router-dom';
 import { CoachPanel } from '../components/TrainTransition';
 import { ExtraNetworkAlertsCard } from '../components/NonHeroCatalogCards';
 import { BackupOptions } from '../features/backup-seat-finder';
+import { getActiveBackupDefaults } from '../features/custom-journey';
 import { useFogMode } from '../context/FogModeContext';
 import { AlertsScreen } from '../screens/AlertsScreen';
 
 export function AlertsPage({ mobile }: { mobile: boolean }) {
   const navigate = useNavigate();
-  const { snap, markAlertRead } = useFogMode();
+  const { journey, snap, markAlertRead } = useFogMode();
 
   return (
     <div className="fm-page-container fm-page-alerts">
@@ -20,7 +21,10 @@ export function AlertsPage({ mobile }: { mobile: boolean }) {
           onOpenAlternatives={() => navigate('/book')}
         />
         <ExtraNetworkAlertsCard />
-        <BackupOptions />
+        <BackupOptions
+          key={journey.id}
+          defaultPreferredClass={getActiveBackupDefaults(journey.id).preferredClass}
+        />
       </CoachPanel>
     </div>
   );

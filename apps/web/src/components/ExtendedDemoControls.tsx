@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { fmtMinutes, useFogMode } from '../context/FogModeContext';
 import { useNetworkExtension } from '../context/NetworkExtensionContext';
+import { CustomJourneyButton } from '../features/custom-journey';
 
 export function ExtendedDemoControls() {
   const navigate = useNavigate();
@@ -147,6 +148,7 @@ export function ExtendedDemoControls() {
           Active extra alerts: <b style={{ color: 'var(--ink)' }}>{extraAlerts.length}</b> (seed {controls.extraSeed})
         </span>
         <div className="flex flex-wrap gap-2">
+          <CustomJourneyButton />
           <button type="button" className="fm-btn px-2.5 py-1 text-[11px]" onClick={() => navigate('/stations')}>
             Open all stations
           </button>

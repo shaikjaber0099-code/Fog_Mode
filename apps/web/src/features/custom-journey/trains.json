@@ -1,0 +1,520 @@
+[
+  {
+    "trainNo": "12728",
+    "name": "Godavari Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "SC", "arr": "12:20", "dep": "12:20" },
+      { "code": "KZJ", "arr": "14:25", "dep": "14:27" },
+      { "code": "WL", "arr": "14:42", "dep": "14:44" },
+      { "code": "KMT", "arr": "16:15", "dep": "16:17" },
+      { "code": "BZA", "arr": "18:00", "dep": "18:10" },
+      { "code": "RJY", "arr": "20:30", "dep": "20:32" },
+      { "code": "VSKP", "arr": "23:55", "dep": "23:55" }
+    ]
+  },
+  {
+    "trainNo": "12622",
+    "name": "Tamil Nadu Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "21:05", "dep": "21:05" },
+      { "code": "AGC", "arr": "23:30", "dep": "23:35" },
+      { "code": "JHS", "arr": "02:30", "dep": "02:38", "dayOffset": 1 },
+      { "code": "BPL", "arr": "06:15", "dep": "06:25", "dayOffset": 1 },
+      { "code": "NGP", "arr": "11:40", "dep": "11:45", "dayOffset": 1 },
+      { "code": "BPQ", "arr": "14:55", "dep": "15:00", "dayOffset": 1 },
+      { "code": "WL", "arr": "17:20", "dep": "17:22", "dayOffset": 1 },
+      { "code": "BZA", "arr": "18:35", "dep": "18:45", "dayOffset": 1 },
+      { "code": "NLR", "arr": "21:20", "dep": "21:22", "dayOffset": 1 },
+      { "code": "GDR", "arr": "22:05", "dep": "22:07", "dayOffset": 1 },
+      { "code": "MAS", "arr": "01:05", "dep": "01:05", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "12723",
+    "name": "Telangana Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "HYB", "arr": "06:00", "dep": "06:00" },
+      { "code": "SC", "arr": "06:25", "dep": "06:30" },
+      { "code": "KZJ", "arr": "08:25", "dep": "08:27" },
+      { "code": "BPQ", "arr": "11:55", "dep": "12:00" },
+      { "code": "NGP", "arr": "15:05", "dep": "15:10" },
+      { "code": "BPL", "arr": "20:20", "dep": "20:25" },
+      { "code": "JHS", "arr": "23:45", "dep": "23:53" },
+      { "code": "AGC", "arr": "02:35", "dep": "02:40", "dayOffset": 1 },
+      { "code": "NZM", "arr": "05:05", "dep": "05:07", "dayOffset": 1 },
+      { "code": "NDLS", "arr": "05:25", "dep": "05:25", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12724",
+    "name": "Telangana Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "16:00", "dep": "16:00" },
+      { "code": "NZM", "arr": "16:15", "dep": "16:17" },
+      { "code": "AGC", "arr": "18:30", "dep": "18:35" },
+      { "code": "JHS", "arr": "21:20", "dep": "21:28" },
+      { "code": "BPL", "arr": "00:55", "dep": "01:05", "dayOffset": 1 },
+      { "code": "NGP", "arr": "06:20", "dep": "06:25", "dayOffset": 1 },
+      { "code": "BPQ", "arr": "09:30", "dep": "09:35", "dayOffset": 1 },
+      { "code": "KZJ", "arr": "13:05", "dep": "13:07", "dayOffset": 1 },
+      { "code": "SC", "arr": "15:10", "dep": "15:15", "dayOffset": 1 },
+      { "code": "HYB", "arr": "15:45", "dep": "15:45", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12437",
+    "name": "Secunderabad Rajdhani",
+    "daysOfRun": ["Wed"],
+    "stops": [
+      { "code": "SC", "arr": "12:50", "dep": "12:50" },
+      { "code": "KZJ", "arr": "14:28", "dep": "14:30" },
+      { "code": "BPQ", "arr": "17:15", "dep": "17:20" },
+      { "code": "NGP", "arr": "19:55", "dep": "20:00" },
+      { "code": "BPL", "arr": "00:40", "dep": "00:45", "dayOffset": 1 },
+      { "code": "JHS", "arr": "03:45", "dep": "03:50", "dayOffset": 1 },
+      { "code": "NZM", "arr": "08:40", "dep": "08:40", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12438",
+    "name": "Nizamuddin–SC Rajdhani",
+    "daysOfRun": ["Sun"],
+    "stops": [
+      { "code": "NZM", "arr": "15:35", "dep": "15:35" },
+      { "code": "JHS", "arr": "20:10", "dep": "20:15" },
+      { "code": "BPL", "arr": "23:10", "dep": "23:15" },
+      { "code": "NGP", "arr": "03:55", "dep": "04:00", "dayOffset": 1 },
+      { "code": "BPQ", "arr": "06:35", "dep": "06:40", "dayOffset": 1 },
+      { "code": "SC", "arr": "11:15", "dep": "11:15", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12760",
+    "name": "Charminar Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "HYB", "arr": "18:00", "dep": "18:00" },
+      { "code": "SC", "arr": "18:25", "dep": "18:30" },
+      { "code": "KZJ", "arr": "20:20", "dep": "20:22" },
+      { "code": "WL", "arr": "20:35", "dep": "20:37" },
+      { "code": "KMT", "arr": "22:05", "dep": "22:07" },
+      { "code": "BZA", "arr": "23:45", "dep": "23:55" },
+      { "code": "OGL", "arr": "01:45", "dep": "01:47", "dayOffset": 1 },
+      { "code": "NLR", "arr": "03:15", "dep": "03:17", "dayOffset": 1 },
+      { "code": "GDR", "arr": "04:00", "dep": "04:02", "dayOffset": 1 },
+      { "code": "MAS", "arr": "06:30", "dep": "06:30", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12604",
+    "name": "Chennai Central SF",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "HYB", "arr": "16:40", "dep": "16:40" },
+      { "code": "SC", "arr": "17:05", "dep": "17:10" },
+      { "code": "GNT", "arr": "21:30", "dep": "21:35" },
+      { "code": "TEL", "arr": "22:05", "dep": "22:07" },
+      { "code": "OGL", "arr": "23:45", "dep": "23:47" },
+      { "code": "NLR", "arr": "01:20", "dep": "01:22", "dayOffset": 1 },
+      { "code": "GDR", "arr": "02:05", "dep": "02:07", "dayOffset": 1 },
+      { "code": "MAS", "arr": "04:40", "dep": "04:40", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12839",
+    "name": "Howrah–Chennai Mail",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "HWH", "arr": "23:55", "dep": "23:55" },
+      { "code": "BBS", "arr": "06:20", "dep": "06:25", "dayOffset": 1 },
+      { "code": "VSKP", "arr": "12:40", "dep": "12:55", "dayOffset": 1 },
+      { "code": "RJY", "arr": "15:40", "dep": "15:42", "dayOffset": 1 },
+      { "code": "BZA", "arr": "18:55", "dep": "19:15", "dayOffset": 1 },
+      { "code": "OGL", "arr": "21:05", "dep": "21:07", "dayOffset": 1 },
+      { "code": "NLR", "arr": "22:40", "dep": "22:42", "dayOffset": 1 },
+      { "code": "GDR", "arr": "23:25", "dep": "23:27", "dayOffset": 1 },
+      { "code": "MAS", "arr": "02:05", "dep": "02:05", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "12711",
+    "name": "Pinakini Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "BZA", "arr": "19:50", "dep": "19:50" },
+      { "code": "TEL", "arr": "20:22", "dep": "20:24" },
+      { "code": "OGL", "arr": "21:55", "dep": "21:57" },
+      { "code": "NLR", "arr": "23:25", "dep": "23:27" },
+      { "code": "GDR", "arr": "00:10", "dep": "00:12", "dayOffset": 1 },
+      { "code": "MAS", "arr": "02:55", "dep": "02:55", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12615",
+    "name": "Grand Trunk Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "MAS", "arr": "18:50", "dep": "18:50" },
+      { "code": "GDR", "arr": "20:55", "dep": "20:57" },
+      { "code": "NLR", "arr": "21:35", "dep": "21:37" },
+      { "code": "OGL", "arr": "23:05", "dep": "23:07" },
+      { "code": "BZA", "arr": "01:05", "dep": "01:15", "dayOffset": 1 },
+      { "code": "WL", "arr": "04:15", "dep": "04:17", "dayOffset": 1 },
+      { "code": "BPQ", "arr": "08:10", "dep": "08:15", "dayOffset": 1 },
+      { "code": "NGP", "arr": "11:25", "dep": "11:30", "dayOffset": 1 },
+      { "code": "BPL", "arr": "17:10", "dep": "17:20", "dayOffset": 1 },
+      { "code": "JHS", "arr": "21:05", "dep": "21:13", "dayOffset": 1 },
+      { "code": "GWL", "arr": "22:30", "dep": "22:32", "dayOffset": 1 },
+      { "code": "AGC", "arr": "00:15", "dep": "00:20", "dayOffset": 2 },
+      { "code": "NZM", "arr": "03:05", "dep": "03:07", "dayOffset": 2 },
+      { "code": "NDLS", "arr": "03:30", "dep": "03:30", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "20805",
+    "name": "Andhra Pradesh Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "VSKP", "arr": "22:00", "dep": "22:00" },
+      { "code": "RJY", "arr": "00:45", "dep": "00:47", "dayOffset": 1 },
+      { "code": "BZA", "arr": "03:15", "dep": "03:25", "dayOffset": 1 },
+      { "code": "WL", "arr": "06:20", "dep": "06:22", "dayOffset": 1 },
+      { "code": "BPQ", "arr": "09:50", "dep": "09:55", "dayOffset": 1 },
+      { "code": "NGP", "arr": "12:55", "dep": "13:00", "dayOffset": 1 },
+      { "code": "BPL", "arr": "18:30", "dep": "18:38", "dayOffset": 1 },
+      { "code": "JHS", "arr": "22:05", "dep": "22:13", "dayOffset": 1 },
+      { "code": "AGC", "arr": "00:55", "dep": "01:00", "dayOffset": 2 },
+      { "code": "NDLS", "arr": "03:40", "dep": "03:40", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "20701",
+    "name": "SC–VSKP Vande Bharat",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "stops": [
+      { "code": "SC", "arr": "05:05", "dep": "05:05" },
+      { "code": "WL", "arr": "06:45", "dep": "06:47" },
+      { "code": "KMT", "arr": "08:05", "dep": "08:07" },
+      { "code": "BZA", "arr": "09:30", "dep": "09:35" },
+      { "code": "RJY", "arr": "11:30", "dep": "11:32" },
+      { "code": "VSKP", "arr": "13:45", "dep": "13:45" }
+    ]
+  },
+  {
+    "trainNo": "12785",
+    "name": "Kacheguda–Bengaluru SF",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "KCG", "arr": "19:05", "dep": "19:05" },
+      { "code": "YPR", "arr": "05:55", "dep": "05:57", "dayOffset": 1 },
+      { "code": "SBC", "arr": "06:20", "dep": "06:20", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12609",
+    "name": "Chennai–Bengaluru Intercity",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "MAS", "arr": "13:40", "dep": "13:40" },
+      { "code": "SBC", "arr": "20:05", "dep": "20:05" }
+    ]
+  },
+  {
+    "trainNo": "12007",
+    "name": "Shatabdi Express",
+    "daysOfRun": ["Mon", "Tue", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "MAS", "arr": "06:00", "dep": "06:00" },
+      { "code": "SBC", "arr": "10:45", "dep": "10:50" },
+      { "code": "MYS", "arr": "13:00", "dep": "13:00" }
+    ]
+  },
+  {
+    "trainNo": "12677",
+    "name": "Ernakulam Intercity",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "SBC", "arr": "06:15", "dep": "06:15" },
+      { "code": "CBE", "arr": "12:55", "dep": "13:00" },
+      { "code": "ERS", "arr": "16:55", "dep": "16:55" }
+    ]
+  },
+  {
+    "trainNo": "12635",
+    "name": "Vaigai Superfast",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "MS", "arr": "13:50", "dep": "13:50" },
+      { "code": "TPJ", "arr": "18:45", "dep": "18:50" },
+      { "code": "MDU", "arr": "21:15", "dep": "21:15" }
+    ]
+  },
+  {
+    "trainNo": "12004",
+    "name": "Lucknow Swarna Shatabdi",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "LKO", "arr": "15:35", "dep": "15:35" },
+      { "code": "CNB", "arr": "16:55", "dep": "17:00" },
+      { "code": "NDLS", "arr": "22:15", "dep": "22:15" }
+    ]
+  },
+  {
+    "trainNo": "12003",
+    "name": "Lucknow Swarna Shatabdi",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "06:10", "dep": "06:10" },
+      { "code": "CNB", "arr": "11:20", "dep": "11:25" },
+      { "code": "LKO", "arr": "12:55", "dep": "12:55" }
+    ]
+  },
+  {
+    "trainNo": "22436",
+    "name": "Varanasi Vande Bharat",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "06:00", "dep": "06:00" },
+      { "code": "CNB", "arr": "10:08", "dep": "10:10" },
+      { "code": "PRYJ", "arr": "12:08", "dep": "12:10" },
+      { "code": "BSB", "arr": "14:00", "dep": "14:00" }
+    ]
+  },
+  {
+    "trainNo": "12394",
+    "name": "Sampoorna Kranti Exp",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "17:30", "dep": "17:30" },
+      { "code": "CNB", "arr": "22:20", "dep": "22:25" },
+      { "code": "DDU", "arr": "03:20", "dep": "03:25", "dayOffset": 1 },
+      { "code": "PNBE", "arr": "06:35", "dep": "06:35", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12301",
+    "name": "Howrah Rajdhani",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Sat", "Sun"],
+    "stops": [
+      { "code": "HWH", "arr": "16:50", "dep": "16:50" },
+      { "code": "GAYA", "arr": "22:45", "dep": "22:50" },
+      { "code": "DDU", "arr": "01:05", "dep": "01:12", "dayOffset": 1 },
+      { "code": "PRYJ", "arr": "03:10", "dep": "03:15", "dayOffset": 1 },
+      { "code": "CNB", "arr": "05:20", "dep": "05:25", "dayOffset": 1 },
+      { "code": "NDLS", "arr": "10:05", "dep": "10:05", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12029",
+    "name": "Amritsar Swarna Shatabdi",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "07:20", "dep": "07:20" },
+      { "code": "UMB", "arr": "09:45", "dep": "09:48" },
+      { "code": "LDH", "arr": "11:15", "dep": "11:18" },
+      { "code": "ASR", "arr": "13:25", "dep": "13:25" }
+    ]
+  },
+  {
+    "trainNo": "12497",
+    "name": "Shan-e-Punjab Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "06:40", "dep": "06:40" },
+      { "code": "UMB", "arr": "09:50", "dep": "09:55" },
+      { "code": "LDH", "arr": "11:35", "dep": "11:40" },
+      { "code": "ASR", "arr": "14:15", "dep": "14:15" }
+    ]
+  },
+  {
+    "trainNo": "12011",
+    "name": "Kalka Shatabdi",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "07:40", "dep": "07:40" },
+      { "code": "UMB", "arr": "10:08", "dep": "10:11" },
+      { "code": "CDG", "arr": "10:59", "dep": "11:04" }
+    ]
+  },
+  {
+    "trainNo": "12015",
+    "name": "Ajmer–Jaipur Shatabdi",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "06:10", "dep": "06:10" },
+      { "code": "JP", "arr": "10:30", "dep": "10:35" }
+    ]
+  },
+  {
+    "trainNo": "20172",
+    "name": "RKMP Vande Bharat",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sun"],
+    "stops": [
+      { "code": "NZM", "arr": "14:40", "dep": "14:40" },
+      { "code": "AGC", "arr": "16:23", "dep": "16:25" },
+      { "code": "GWL", "arr": "17:45", "dep": "17:47" },
+      { "code": "JHS", "arr": "18:55", "dep": "19:00" },
+      { "code": "BPL", "arr": "22:05", "dep": "22:07" },
+      { "code": "RKMP", "arr": "22:20", "dep": "22:20" }
+    ]
+  },
+  {
+    "trainNo": "12951",
+    "name": "Mumbai Rajdhani",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "BCT", "arr": "17:00", "dep": "17:00" },
+      { "code": "ST", "arr": "19:43", "dep": "19:48" },
+      { "code": "NDLS", "arr": "08:32", "dep": "08:32", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12957",
+    "name": "Swarna Jayanti Rajdhani",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "ADI", "arr": "17:40", "dep": "17:40" },
+      { "code": "JP", "arr": "02:35", "dep": "02:45", "dayOffset": 1 },
+      { "code": "NDLS", "arr": "07:30", "dep": "07:30", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12123",
+    "name": "Deccan Queen",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "CSMT", "arr": "17:10", "dep": "17:10" },
+      { "code": "DR", "arr": "17:22", "dep": "17:24" },
+      { "code": "PUNE", "arr": "20:25", "dep": "20:25" }
+    ]
+  },
+  {
+    "trainNo": "12129",
+    "name": "Azad Hind Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "PUNE", "arr": "18:35", "dep": "18:35" },
+      { "code": "NGP", "arr": "09:40", "dep": "09:45", "dayOffset": 1 },
+      { "code": "HWH", "arr": "03:50", "dep": "03:50", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "12101",
+    "name": "Jnaneswari Express",
+    "daysOfRun": ["Mon", "Tue", "Fri", "Sat"],
+    "stops": [
+      { "code": "LTT", "arr": "20:35", "dep": "20:35" },
+      { "code": "NGP", "arr": "09:20", "dep": "09:25", "dayOffset": 1 },
+      { "code": "HWH", "arr": "03:40", "dep": "03:40", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "12425",
+    "name": "Jammu Rajdhani",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "20:40", "dep": "20:40" },
+      { "code": "UMB", "arr": "23:10", "dep": "23:13" },
+      { "code": "LDH", "arr": "00:35", "dep": "00:40", "dayOffset": 1 },
+      { "code": "JAT", "arr": "05:00", "dep": "05:00", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12801",
+    "name": "Purushottam Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "PURI", "arr": "21:55", "dep": "21:55" },
+      { "code": "BBS", "arr": "23:05", "dep": "23:10" },
+      { "code": "GAYA", "arr": "13:35", "dep": "13:40", "dayOffset": 1 },
+      { "code": "PRYJ", "arr": "19:20", "dep": "19:25", "dayOffset": 1 },
+      { "code": "CNB", "arr": "21:55", "dep": "22:00", "dayOffset": 1 },
+      { "code": "NDLS", "arr": "04:00", "dep": "04:00", "dayOffset": 2 }
+    ]
+  },
+  {
+    "trainNo": "12445",
+    "name": "Uttar Sampark Kranti",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "NDLS", "arr": "20:50", "dep": "20:50" },
+      { "code": "UMB", "arr": "23:45", "dep": "23:50" },
+      { "code": "LDH", "arr": "01:20", "dep": "01:25", "dayOffset": 1 },
+      { "code": "JAT", "arr": "05:45", "dep": "05:45", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12714",
+    "name": "Satavahana Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "SC", "arr": "16:15", "dep": "16:15" },
+      { "code": "KZJ", "arr": "18:05", "dep": "18:07" },
+      { "code": "WL", "arr": "18:22", "dep": "18:24" },
+      { "code": "KMT", "arr": "19:50", "dep": "19:52" },
+      { "code": "BZA", "arr": "21:45", "dep": "21:45" }
+    ]
+  },
+  {
+    "trainNo": "12704",
+    "name": "Falaknuma Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "SC", "arr": "15:55", "dep": "15:55" },
+      { "code": "BZA", "arr": "20:55", "dep": "21:10" },
+      { "code": "RJY", "arr": "23:30", "dep": "23:32" },
+      { "code": "VSKP", "arr": "02:55", "dep": "03:15", "dayOffset": 1 },
+      { "code": "BBS", "arr": "09:20", "dep": "09:25", "dayOffset": 1 },
+      { "code": "HWH", "arr": "16:45", "dep": "16:45", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12313",
+    "name": "Sealdah Rajdhani",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "SDAH", "arr": "16:50", "dep": "16:50" },
+      { "code": "GAYA", "arr": "23:10", "dep": "23:15" },
+      { "code": "DDU", "arr": "01:25", "dep": "01:32", "dayOffset": 1 },
+      { "code": "CNB", "arr": "05:30", "dep": "05:35", "dayOffset": 1 },
+      { "code": "NDLS", "arr": "10:50", "dep": "10:50", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12419",
+    "name": "Gomti Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "LKO", "arr": "05:45", "dep": "05:45" },
+      { "code": "CNB", "arr": "07:20", "dep": "07:25" },
+      { "code": "NDLS", "arr": "14:55", "dep": "14:55" }
+    ]
+  },
+  {
+    "trainNo": "12559",
+    "name": "Shiv Ganga Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "BSB", "arr": "22:15", "dep": "22:15" },
+      { "code": "PRYJ", "arr": "00:30", "dep": "00:35", "dayOffset": 1 },
+      { "code": "CNB", "arr": "02:50", "dep": "02:55", "dayOffset": 1 },
+      { "code": "NDLS", "arr": "08:25", "dep": "08:25", "dayOffset": 1 }
+    ]
+  },
+  {
+    "trainNo": "12655",
+    "name": "Navjeevan Express",
+    "daysOfRun": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "stops": [
+      { "code": "ADI", "arr": "21:25", "dep": "21:25" },
+      { "code": "ST", "arr": "01:10", "dep": "01:15", "dayOffset": 1 },
+      { "code": "NGP", "arr": "12:15", "dep": "12:20", "dayOffset": 1 },
+      { "code": "BZA", "arr": "21:05", "dep": "21:15", "dayOffset": 1 },
+      { "code": "MAS", "arr": "04:20", "dep": "04:20", "dayOffset": 2 }
+    ]
+  }
+]

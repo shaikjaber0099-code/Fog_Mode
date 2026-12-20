@@ -6,6 +6,7 @@ import { LiveRouteMap } from '../components/LiveRouteMap';
 import { ExtendedDemoControls } from '../components/ExtendedDemoControls';
 import { NonHeroNextTrains } from '../components/NonHeroCatalogCards';
 import { BackupOptions, SimulateMissedButton } from '../features/backup-seat-finder';
+import { getActiveBackupDefaults } from '../features/custom-journey';
 import { CoachPanel } from '../components/TrainTransition';
 import { useFogMode } from '../context/FogModeContext';
 import { ALTERNATE_FALLBACKS, BZA_FACILITIES } from '../data/stations';
@@ -307,7 +308,10 @@ export function PlanPage({ mobile }: { mobile: boolean }) {
         <NonHeroNextTrains />
         <ExtendedDemoControls />
         <SimulateMissedButton />
-        <BackupOptions />
+        <BackupOptions
+          key={journey.id}
+          defaultPreferredClass={getActiveBackupDefaults(journey.id).preferredClass}
+        />
       </CoachPanel>
     </div>
   );
