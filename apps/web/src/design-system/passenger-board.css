@@ -1,0 +1,66 @@
+/* Section 6B: Departure Board styling for the Passenger App (no logic/data changes) */
+
+html[data-theme='light'] body {
+  background-color: var(--db-paper);
+  color: var(--db-ink);
+  font-family: var(--db-font-sans);
+}
+
+.fm-topbar {
+  background: var(--db-card) !important;
+  border-bottom: 1px solid var(--db-rule) !important;
+  backdrop-filter: none !important;
+}
+
+.fm-card {
+  background: var(--db-card) !important;
+  border: 1px solid var(--db-rule) !important;
+  border-radius: var(--db-radius-md) !important;
+  box-shadow: none !important;
+}
+
+.fm-heading {
+  font-family: var(--db-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fm-btn {
+  border-radius: var(--db-radius-md) !important;
+  border: 1px solid var(--db-rule) !important;
+  font-family: var(--db-font-sans);
+  transition: opacity 150ms var(--db-ease), transform 150ms var(--db-ease);
+}
+
+.fm-btn.go {
+  background: var(--db-accent) !important;
+  border-color: var(--db-accent) !important;
+  color: #ffffff !important;
+}
+
+.fm-btn.on {
+  border-color: var(--db-accent) !important;
+  color: var(--db-accent) !important;
+}
+
+/* Faint fog haze layer over the Leaflet map ONLY */
+.leaflet-container {
+  border: 1px solid var(--db-rule);
+  border-radius: var(--db-radius-md);
+}
+
+.leaflet-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 400;
+  background: linear-gradient(
+    135deg,
+    rgba(244, 241, 234, 0.22) 0%,
+    rgba(244, 241, 234, 0.04) 55%,
+    rgba(244, 241, 234, 0.24) 100%
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9));
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9));
+}

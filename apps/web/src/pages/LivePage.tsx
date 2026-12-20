@@ -7,6 +7,7 @@ import { makeHeroJourney, useFogMode } from '../context/FogModeContext';
 import { PlaybackControls, ReadyJourneyCard, useJourneyLifecycle } from '../features/journey-lifecycle';
 import { EventTimeline, NarratorStrip } from '../features/guided-experience';
 import { CriticalActionPanel } from '../features/critical-action';
+import { TimeAxisHero } from '../features/departure-board';
 import { t } from '../i18n/strings';
 import { ClockBoardCard, StatusCard } from '../screens/LiveScreen';
 import { buildWhatsAppShareUrl } from '../utils/extras';
@@ -113,6 +114,7 @@ export function LivePage({ mobile }: { mobile: boolean }) {
 
   return (
     <div className="fm-page-container fm-page-live">
+      <TimeAxisHero />
       <CoachPanel index={0} mobile={mobile}>
         <ClockBoardCard
           journey={journey}
