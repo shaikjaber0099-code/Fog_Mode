@@ -4,6 +4,7 @@ import { App } from './App';
 import './index.css';
 import './design-system/departure-board.css';
 import './design-system/passenger-board.css';
+import './design-system/admin-board.css';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

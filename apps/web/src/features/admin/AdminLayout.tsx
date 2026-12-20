@@ -144,7 +144,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#16181a] text-[#e5e7eb]">
+    <div data-db-theme="dark" className="db-dark flex min-h-screen bg-[#121416] text-[#e8e6df]">
       {/* Desktop flat sidebar */}
       <aside
         className="hidden shrink-0 border-r border-[#2e3338] bg-[#1a1d20] transition-all duration-200 lg:block"

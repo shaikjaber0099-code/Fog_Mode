@@ -1,0 +1,19 @@
+/* Section 6C: Dark Railway Control Room & Dark Map Tiles for Admin */
+
+.db-dark .leaflet-container {
+  background: var(--db-paper);
+  border-color: var(--db-rule);
+}
+
+.db-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.75);
+}
+
+.db-dark .leaflet-container::after {
+  background: linear-gradient(
+    135deg,
+    rgba(18, 20, 22, 0.25) 0%,
+    rgba(18, 20, 22, 0.05) 55%,
+    rgba(18, 20, 22, 0.28) 100%
+  );
+}
