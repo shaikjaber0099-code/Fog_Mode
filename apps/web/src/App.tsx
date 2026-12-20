@@ -214,7 +214,7 @@ function RoutedShell() {
             </button>
 
             {/* Trip switcher dropdown (header) */}
-            {trips.length > 0 ? (
+            {trips.length > 0 && (
               <select
                 aria-label="Switch saved trip"
                 value={activeTrip?.journey.id ?? ''}
@@ -239,9 +239,8 @@ function RoutedShell() {
                 ))}
                 <option value="__new__">+ Add my trip…</option>
               </select>
-            ) : (
-              <CustomJourneyButton />
             )}
+            <CustomJourneyButton />
           </div>
 
           {/* Desktop top tabs with sliding train-head indicator */}
