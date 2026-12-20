@@ -25,6 +25,7 @@ import { NetworkExtensionProvider } from './context/NetworkExtensionContext';
 import { AuthGate, AuthProvider, PassengerJourneySync, UserHeaderChip } from './features/auth';
 import { CustomJourneyButton } from './features/custom-journey';
 import { EmptyJourneyGuard } from './features/journey-picker';
+import { HowItWorksButton, WelcomeOverlay } from './features/guided-experience';
 import { t } from './i18n/strings';
 
 // Lazy-loaded pages
@@ -270,6 +271,7 @@ function RoutedShell() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <HowItWorksButton />
             <button
               type="button"
               onClick={() => navigate('/stations')}
@@ -400,6 +402,7 @@ function RoutedShell() {
         toCode="CHENNAI"
         disclaimer="SIMULATED timetable. Availability not verified. No booking."
       />
+      <WelcomeOverlay />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { NonHeroPlatformStrip } from '../components/NonHeroCatalogCards';
 import { CoachPanel } from '../components/TrainTransition';
 import { makeHeroJourney, useFogMode } from '../context/FogModeContext';
 import { PlaybackControls, ReadyJourneyCard, useJourneyLifecycle } from '../features/journey-lifecycle';
+import { EventTimeline, NarratorStrip } from '../features/guided-experience';
 import { t } from '../i18n/strings';
 import { ClockBoardCard, StatusCard } from '../screens/LiveScreen';
 import { buildWhatsAppShareUrl } from '../utils/extras';
@@ -205,6 +206,10 @@ export function LivePage({ mobile }: { mobile: boolean }) {
           </div>
         </section>
       </CoachPanel>
+
+      <NarratorStrip />
+
+      <EventTimeline />
 
       <PlaybackControls />
 
