@@ -6,6 +6,7 @@ import { CoachPanel } from '../components/TrainTransition';
 import { makeHeroJourney, useFogMode } from '../context/FogModeContext';
 import { PlaybackControls, ReadyJourneyCard, useJourneyLifecycle } from '../features/journey-lifecycle';
 import { EventTimeline, NarratorStrip } from '../features/guided-experience';
+import { CriticalActionPanel } from '../features/critical-action';
 import { t } from '../i18n/strings';
 import { ClockBoardCard, StatusCard } from '../screens/LiveScreen';
 import { buildWhatsAppShareUrl } from '../utils/extras';
@@ -129,6 +130,8 @@ export function LivePage({ mobile }: { mobile: boolean }) {
           onOpenAlternatives={() => navigate('/plan#next-trains')}
         />
       </CoachPanel>
+
+      <CriticalActionPanel />
 
       {/* What should I do? action card */}
       <CoachPanel index={2} mobile={mobile}>
