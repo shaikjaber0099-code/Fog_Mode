@@ -4,6 +4,7 @@ import { EmptyTripState } from '../components/EmptyTripState';
 import { NonHeroPlatformStrip } from '../components/NonHeroCatalogCards';
 import { CoachPanel } from '../components/TrainTransition';
 import { makeHeroJourney, useFogMode } from '../context/FogModeContext';
+import { PlaybackControls, ReadyJourneyCard, useJourneyLifecycle } from '../features/journey-lifecycle';
 import { t } from '../i18n/strings';
 import { ClockBoardCard, StatusCard } from '../screens/LiveScreen';
 import { buildWhatsAppShareUrl } from '../utils/extras';
@@ -79,6 +80,7 @@ export function LivePage({ mobile }: { mobile: boolean }) {
     startGuidedDemo,
     toast,
   } = useFogMode();
+  const lifecycle = useJourneyLifecycle();
   const s = t(settings.language);
 
   if (trips.length === 0) {
@@ -95,6 +97,10 @@ export function LivePage({ mobile }: { mobile: boolean }) {
         }
       />
     );
+  }
+
+  if (lifecycle.isReady) {
+    return <ReadyJourneyCard />;
   }
 
   const delayRounded = Math.round(snap.evaluation.delayMinutes ?? 0);
@@ -199,6 +205,8 @@ export function LivePage({ mobile }: { mobile: boolean }) {
           </div>
         </section>
       </CoachPanel>
+
+      <PlaybackControls />
 
       <NonHeroPlatformStrip />
     </div>

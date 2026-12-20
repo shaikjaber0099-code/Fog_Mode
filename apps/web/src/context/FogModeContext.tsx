@@ -475,6 +475,8 @@ interface FogModeContextValue {
   platformKnown: boolean;
   paused: boolean;
   finished: boolean;
+  elapsed: number;
+  maxElapsed: number;
   unreadAlerts: number;
   dark: boolean;
   theme: FogTheme;
@@ -497,6 +499,9 @@ interface FogModeContextValue {
   restart: () => void;
   togglePause: () => void;
   cycleSpeed: () => void;
+  seekElapsed: (next: number) => void;
+  setSimSpeed: (s: HeroSpeed) => void;
+  setSimPaused: (p: boolean) => void;
   togglePlatformKnown: () => void;
   addDelay: () => void;
   markAlertRead: (id: string) => void;
@@ -541,7 +546,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<HeroScenario>('creep');
   const [speed, setSpeed] = useState<HeroSpeed>(1);
   const [platformKnown, setPlatformKnown] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const [manualDelayOverride, setManualDelayOverride] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -720,8 +725,9 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
   }, [settings.textSize, settings.fogBoost, settings.reduceMotion]);
 
   useEffect(() => {
-    document.body.dataset.s = snap.evaluation.status;
-  }, [snap.evaluation.status]);
+    document.body.dataset.s =
+      trips.length === 0 || (paused && elapsed === 0) ? 'IDLE' : snap.evaluation.status;
+  }, [trips.length, paused, elapsed, snap.evaluation.status]);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
@@ -796,6 +802,8 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
     platformKnown,
     paused,
     finished,
+    elapsed,
+    maxElapsed: SIM_MAX_ELAPSED,
     unreadAlerts,
     dark,
     theme,
@@ -819,7 +827,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       setScenario(sc);
       setElapsed(0);
       setManualDelayOverride(null);
-      setPaused(false);
+      setPaused(true);
       evaluateAndStore({
         nextScenario: sc,
         nextElapsed: 0,
@@ -832,7 +840,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       openedCritSheetRef.current = false;
       setElapsed(0);
       setManualDelayOverride(null);
-      setPaused(false);
+      setPaused(true);
       evaluateAndStore({
         nextElapsed: 0,
         nextManualDelay: null,
@@ -850,6 +858,13 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
         toast(`Simulation speed: ${next}×`);
         return next;
       }),
+    seekElapsed: (next) => {
+      const clamped = Math.max(0, Math.min(SIM_MAX_ELAPSED, Math.round(next)));
+      setElapsed(clamped);
+      evaluateAndStore({ nextElapsed: clamped, reset: clamped === 0 });
+    },
+    setSimSpeed: (s) => setSpeed(s),
+    setSimPaused: (p) => setPaused(p),
     togglePlatformKnown: () =>
       setPlatformKnown((v) => {
         const next = !v;
@@ -891,7 +906,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       setPlatformKnown(trip.knownPlatform);
       setElapsed(0);
       setManualDelayOverride(null);
-      setPaused(false);
+      setPaused(true);
       evaluateAndStore({
         nextJourney: trip.journey,
         nextPlatformKnown: trip.knownPlatform,
@@ -909,7 +924,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       setPlatformKnown(found.knownPlatform);
       setElapsed(0);
       setManualDelayOverride(null);
-      setPaused(false);
+      setPaused(true);
       evaluateAndStore({
         nextJourney: found.journey,
         nextPlatformKnown: found.knownPlatform,
@@ -967,7 +982,7 @@ export function FogModeProvider({ children }: { children: ReactNode }) {
       setPlatformKnown(false);
       setElapsed(0);
       setManualDelayOverride(null);
-      setPaused(false);
+      setPaused(true);
       evaluateAndStore({
         nextJourney: fresh,
         nextScenario: 'creep',
