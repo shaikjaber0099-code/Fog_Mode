@@ -17,8 +17,8 @@ import {
   type Passenger,
   type SimulatedTicket,
 } from '../utils/extras';
-
-const IRCTC_URL = 'https://www.irctc.co.in';
+import { IRCTC_URL } from '../config/irctc';
+import { IrctcContinueAction } from '../features/irctc-handoff';
 
 export function BookPage() {
   const navigate = useNavigate();
@@ -141,7 +141,10 @@ export function BookPage() {
           color: 'var(--ink)',
         }}
       >
-        <span>SIMULATED, no real ticket is booked — no real IRCTC payment or PNR.</span>
+        <span>
+          Fog Mode does not book tickets or take payments. Final booking happens on the official
+          IRCTC site.
+        </span>
         <a
           href={IRCTC_URL}
           target="_blank"
@@ -474,14 +477,17 @@ export function BookPage() {
                 </div>
               </div>
 
-              <div className="flex justify-between border-t pt-3" style={{ borderColor: 'var(--line)' }}>
-                <button type="button" onClick={() => go(1)} className="fm-btn">
-                  Back
-                </button>
-                <button type="button" onClick={() => go(3)} className="fm-btn go">
-                  Proceed to mock payment →
-                </button>
-              </div>
+              <IrctcContinueAction
+                trainNo={activeTrain.trainNo}
+                trainName={activeTrain.trainName}
+                fromCode={activeTrain.fromCode}
+                toCode={activeTrain.toCode}
+                departureUtc={activeTrain.departureUtc}
+                travelClass={activeCls.cls}
+                passengers={passengers}
+                onBack={() => go(1)}
+                onToast={toast}
+              />
             </section>
           )}
 
