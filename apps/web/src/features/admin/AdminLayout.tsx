@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
   AlertTriangle,
@@ -22,6 +21,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useAdminOps } from './AdminContext';
+import { OpsStatusTag } from './OpsStatusTag';
 
 interface NavSection {
   title: string;
@@ -67,28 +67,32 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const mono = { fontFamily: "'IBM Plex Mono', monospace" };
+
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-3 text-slate-200">
+    <div className="flex h-full flex-col justify-between p-3 text-[#d1d5db]" style={mono}>
       <div>
-        <div className="mb-4 flex items-center justify-between gap-2 px-1">
+        <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#2e3338] pb-3 px-1">
           {!collapsed && (
             <div>
               <div
-                className="text-lg font-bold tracking-[0.12em] text-white"
+                className="text-lg font-bold tracking-[0.1em] text-[#f3f4f6]"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
               >
-                FOG MODE <span style={{ color: '#E8A317' }}>OPS</span>
+                FOG MODE · OPS
               </div>
-              <div className="font-mono text-[9px] text-slate-400">CONTROL CENTRE</div>
+              <div className="text-[9px] uppercase tracking-wider text-[#9ca3af]">
+                CONTROL ROOM
+              </div>
             </div>
           )}
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
-            className="hidden rounded-lg border border-white/15 p-1.5 text-slate-300 hover:bg-white/10 lg:block"
+            className="hidden rounded-[2px] border border-[#2e3338] p-1 text-[#9ca3af] hover:text-white lg:block"
             aria-label="Toggle sidebar"
           >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
           </button>
         </div>
 
@@ -96,7 +100,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           {NAV_SECTIONS.map((sec) => (
             <div key={sec.title}>
               {!collapsed && (
-                <div className="mb-1.5 px-2 font-mono text-[10px] font-bold tracking-[0.14em] text-slate-400">
+                <div className="mb-1 px-2 text-[9px] font-semibold tracking-[0.16em] text-[#6b7280]">
                   {sec.title}
                 </div>
               )}
@@ -111,15 +115,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                         navigate(path);
                         setMobileOpen(false);
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition"
+                      className="flex w-full items-center gap-2.5 px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors"
                       style={{
-                        background: active ? 'rgba(47, 111, 222, 0.25)' : 'transparent',
-                        color: active ? '#fff' : '#cbd5e1',
-                        borderLeft: active ? '3px solid #E8A317' : '3px solid transparent',
+                        color: active ? '#f9fafb' : '#9ca3af',
+                        background: active ? '#23272b' : 'transparent',
+                        borderLeft: active ? '2px solid #f59e0b' : '2px solid transparent',
                       }}
                       title={collapsed ? label : undefined}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
                       {!collapsed && <span className="truncate">{label}</span>}
                     </button>
                   );
@@ -131,95 +135,77 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </div>
 
       {!collapsed && (
-        <div className="rounded-xl border border-white/10 bg-black/25 p-2.5 font-mono text-[10px] text-slate-400">
-          <div>Store: {snapshot.storeMode.toUpperCase()}</div>
-          <div>Synced: {lastSyncedAt ?? 'just now'}</div>
+        <div className="rounded-[3px] border border-[#2e3338] bg-[#16181a] p-2.5 text-[10px] text-[#9ca3af] tabular-nums">
+          <div>STORE: {snapshot.storeMode.toUpperCase()}</div>
+          <div>SYNC: {lastSyncedAt ?? '--:--:--'}</div>
         </div>
       )}
     </div>
   );
 
   return (
-    <div className="flex min-h-screen" style={{ background: '#060E18', color: '#E2E8F0' }}>
-      {/* Desktop collapsible sidebar */}
+    <div className="flex min-h-screen bg-[#16181a] text-[#e5e7eb]">
+      {/* Desktop flat sidebar */}
       <aside
-        className="hidden shrink-0 border-r border-white/10 transition-all duration-200 lg:block"
-        style={{ width: collapsed ? 68 : 244, background: '#0B1524' }}
+        className="hidden shrink-0 border-r border-[#2e3338] bg-[#1a1d20] transition-all duration-200 lg:block"
+        style={{ width: collapsed ? 58 : 232 }}
       >
         {sidebarContent}
       </aside>
 
       {/* Mobile drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex bg-black/60 lg:hidden"
-            onClick={() => setMobileOpen(false)}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex bg-black/70 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            className="h-full w-[240px] border-r border-[#2e3338] bg-[#1a1d20]"
           >
-            <motion.aside
-              initial={{ x: -260 }}
-              animate={{ x: 0 }}
-              exit={{ x: -260 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="h-full w-[250px] border-r border-white/15"
-              style={{ background: '#0B1524' }}
-            >
-              <div className="flex justify-end p-2">
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-300"
-                  aria-label="Close menu"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              {sidebarContent}
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="flex justify-end p-2">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-[2px] border border-[#2e3338] p-1 text-[#9ca3af]"
+                aria-label="Close menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
 
-      {/* Main Content */}
+      {/* Main workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5"
-          style={{ background: 'rgba(11, 21, 36, 0.92)', backdropFilter: 'blur(8px)' }}
+          className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#2e3338] bg-[#1d2023] px-4 py-2"
+          style={mono}
         >
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-white/15 p-1.5 text-slate-200 lg:hidden"
+              className="rounded-[2px] border border-[#2e3338] p-1 text-[#d1d5db] lg:hidden"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <span className="font-mono text-xs font-bold text-white">
-              FOG MODE OPS · CONTROL CENTRE
+            <span className="text-xs font-semibold tracking-wider text-[#f3f4f6]">
+              RAILWAY CONTROL ROOM
             </span>
-            <span
-              className="rounded-full px-2 py-0.5 font-mono text-[9px] font-bold"
-              style={{ background: '#E8A317', color: '#1b1400' }}
-            >
-              SIMULATED
-            </span>
+            <OpsStatusTag status="WARNING" />
+            <span className="text-[10px] text-[#9ca3af]">SIMULATED</span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {user && (
-              <span className="hidden font-mono text-[11px] text-slate-300 sm:inline">
-                {user.name} ({user.role})
-              </span>
-            )}
+          <div className="flex items-center gap-2 text-[11px]">
+            {user && <span className="hidden text-[#9ca3af] sm:inline">{user.email}</span>}
             <button
               type="button"
               onClick={() => navigate('/app')}
-              className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/10"
+              className="rounded-[3px] border border-[#2e3338] bg-[#23272b] px-2.5 py-1 text-[#e5e7eb] hover:border-[#4b5563]"
             >
               Passenger Portal
             </button>
@@ -229,26 +215,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 await signOut();
                 navigate('/login', { replace: true });
               }}
-              className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/10"
+              className="rounded-[3px] border border-[#2e3338] bg-[#23272b] px-2.5 py-1 text-[#e5e7eb] hover:border-[#4b5563]"
             >
               Logout
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </main>
+        <main className="flex-1 p-4 md:p-5">{children}</main>
       </div>
     </div>
   );

@@ -13,6 +13,10 @@ import {
   type RankedBackupTrain,
 } from '../backup-seat-finder';
 import { useAdminOps } from './AdminContext';
+import { OpsStatusTag } from './OpsStatusTag';
+
+const mono = { fontFamily: "'IBM Plex Mono', monospace" };
+const heading = { fontFamily: "'Barlow Condensed', sans-serif" };
 
 export function AdminAlternativesPage() {
   const { journey } = useFogMode();
@@ -38,35 +42,31 @@ export function AdminAlternativesPage() {
   }, [journey]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div>
-        <h1 className="m-0 text-2xl font-bold text-white" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-          ALTERNATIVE SERVICES
+        <h1 className="m-0 text-2xl font-bold uppercase tracking-wide text-[#f3f4f6]" style={heading}>
+          Alternative Services
         </h1>
-        <p className="text-xs text-slate-400">
-          Reuses Backup Seat Finder provider, ranker, and ClassChip components ({journey.interchangeCode} → {journey.trainB.toCode})
+        <p className="text-[11px] text-[#9ca3af]" style={mono}>
+          {journey.interchangeCode} → {journey.trainB.toCode} · BACKUP SEAT FINDER FEED
         </p>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-6 font-mono text-xs text-slate-400">
+        <div className="rounded-[3px] border border-[#2e3338] bg-[#1d2023] p-5 text-xs text-[#9ca3af]" style={mono}>
           Checking seats…
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-[#2e3338] rounded-[3px] border border-[#2e3338] bg-[#1d2023]">
           {ranked.map((r) => (
-            <div key={r.availability.trainNo} className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-mono text-sm font-bold text-white">
-                  {r.availability.trainNo} · {r.availability.name}
-                  {r.isBestBackup && (
-                    <span className="ml-2 rounded-full bg-[#1F9D63] px-2 py-0.5 text-[10px]">
-                      Best backup
-                    </span>
-                  )}
+            <div key={r.availability.trainNo} className="p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2" style={mono}>
+                <div className="flex items-center gap-2 text-xs font-bold text-[#f3f4f6]">
+                  <span>{r.availability.trainNo} · {r.availability.name}</span>
+                  {r.isBestBackup && <OpsStatusTag status="SAFE" />}
                 </div>
-                <div className="font-mono text-xs text-slate-300">
-                  {r.availability.dep} → {r.availability.arr} (+{r.availability.delayVsPlanMin}m vs plan)
+                <div className="text-[11px] tabular-nums text-[#9ca3af]">
+                  {r.availability.dep} → {r.availability.arr} (+{r.availability.delayVsPlanMin}m)
                 </div>
               </div>
               <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
@@ -97,20 +97,20 @@ export function AdminSimulationCentrePage() {
   } = useFogMode();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div>
-        <h1 className="m-0 text-2xl font-bold text-white" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-          SIMULATION CENTRE
+        <h1 className="m-0 text-2xl font-bold uppercase tracking-wide text-[#f3f4f6]" style={heading}>
+          Simulation Centre
         </h1>
-        <p className="text-xs text-slate-400">
-          Controls call the existing FogModeContext simulator directly (never reimplemented)
+        <p className="text-[11px] text-[#9ca3af]" style={mono}>
+          EXISTING SIMULATOR CONTROLS · {journey.trainA.trainNo} → {journey.interchangeCode} → {journey.trainB.trainNo}
         </p>
       </div>
 
-      <section className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-4">
-        <div className="mb-3 font-mono text-xs text-slate-300">
-          Active: <b>{journey.trainA.trainNo} → {journey.interchangeCode} → {journey.trainB.trainNo}</b> · Status:{' '}
-          <b>{snap.evaluation.status}</b> · Delay: <b>+{Math.round(snap.evaluation.delayMinutes ?? 0)}m</b>
+      <section className="rounded-[3px] border border-[#2e3338] bg-[#1d2023] p-4" style={mono}>
+        <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-[#d1d5db] tabular-nums">
+          <OpsStatusTag status={snap.evaluation.status} />
+          <span>DELAY: +{Math.round(snap.evaluation.delayMinutes ?? 0)}M</span>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -119,29 +119,29 @@ export function AdminSimulationCentrePage() {
               key={sc}
               type="button"
               onClick={() => selectScenario(sc)}
-              className="rounded-xl border px-3 py-2 text-xs font-semibold text-white"
+              className="rounded-[3px] border px-3 py-1.5 text-xs font-semibold text-[#f3f4f6]"
               style={{
-                borderColor: scenario === sc ? '#E8A317' : 'rgba(255,255,255,0.2)',
-                background: scenario === sc ? 'rgba(232,163,23,0.2)' : 'rgba(255,255,255,0.05)',
+                borderColor: scenario === sc ? '#f59e0b' : '#2e3338',
+                background: scenario === sc ? '#23272b' : '#16181a',
               }}
             >
-              Scenario: {sc}
+              {sc}
             </button>
           ))}
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={addDelay} className="rounded-xl bg-[#D64045] px-3 py-2 text-xs font-bold text-white">
-            Delay Train A (+10 min)
+          <button type="button" onClick={addDelay} className="rounded-[3px] bg-[#ef4444] px-3 py-1.5 text-xs font-bold text-white">
+            Delay +10 min
           </button>
-          <button type="button" onClick={togglePlatformKnown} className="rounded-xl border border-white/25 px-3 py-2 text-xs font-semibold text-white">
+          <button type="button" onClick={togglePlatformKnown} className="rounded-[3px] border border-[#2e3338] bg-[#23272b] px-3 py-1.5 text-xs text-[#e5e7eb]">
             Platform known: {platformKnown ? 'ON' : 'OFF'}
           </button>
-          <button type="button" onClick={cycleSpeed} className="rounded-xl border border-white/25 px-3 py-2 text-xs font-semibold text-white">
+          <button type="button" onClick={cycleSpeed} className="rounded-[3px] border border-[#2e3338] bg-[#23272b] px-3 py-1.5 text-xs text-[#e5e7eb]">
             Speed: {speed}×
           </button>
-          <button type="button" onClick={restart} className="rounded-xl border border-white/25 px-3 py-2 text-xs font-semibold text-white">
-            Restart simulation
+          <button type="button" onClick={restart} className="rounded-[3px] border border-[#2e3338] bg-[#23272b] px-3 py-1.5 text-xs text-[#e5e7eb]">
+            Restart
           </button>
         </div>
 
@@ -167,22 +167,22 @@ export function AdminHeatmapPage() {
         pos: [st.lat, st.lng],
         label: `${st.code} · avg +${avgDelay}m (fog ${Math.round(st.fogSensitivity * 100)}%)`,
         pulse: hot,
-        pulseColor: avgDelay >= 25 ? '#D64045' : st.fogSensitivity >= 0.75 ? '#E8A317' : '#34D399',
+        pulseColor: avgDelay >= 25 ? '#ef4444' : st.fogSensitivity >= 0.75 ? '#f59e0b' : '#22c55e',
       };
     });
   }, [dataSource, simOpts, snapshot.trains]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div>
-        <h1 className="m-0 text-2xl font-bold text-white" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-          DISRUPTION HEATMAP
+        <h1 className="m-0 text-2xl font-bold uppercase tracking-wide text-[#f3f4f6]" style={heading}>
+          Disruption Heatmap
         </h1>
-        <p className="text-xs text-slate-400">
-          Delay &amp; winter-fog intensity across all {markers.length} stations
+        <p className="text-[11px] text-[#9ca3af]" style={mono}>
+          DELAY &amp; FOG INTENSITY ACROSS {markers.length} STATIONS
         </p>
       </div>
-      <section className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-2.5">
+      <section className="rounded-[3px] border border-[#2e3338] bg-[#1d2023] p-2">
         <div className="fm-mapwrap" style={{ minHeight: 420 }}>
           <GeoMap theme="dark" base="streets" railway={true} markers={markers} height={420} />
         </div>
@@ -197,34 +197,42 @@ export function AdminStationsPage() {
   const stations = dataSource.getStations();
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="m-0 text-2xl font-bold text-white" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-          STATIONS &amp; TRANSFERS ({stations.length})
-        </h1>
-        <p className="text-xs text-slate-400">
-          Platform counts, transfer windows, and fog sensitivity across South, Central &amp; North India
-        </p>
-      </div>
+    <div className="space-y-3">
+      <h1 className="m-0 text-2xl font-bold uppercase tracking-wide text-[#f3f4f6]" style={heading}>
+        Stations &amp; Transfers ({stations.length})
+      </h1>
 
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {stations.map((s) => (
-          <button
-            key={s.code}
-            type="button"
-            onClick={() => navigate(`/station/${encodeURIComponent(s.code)}`)}
-            className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-3.5 text-left transition hover:border-white/25"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-[#60A5FA]">{s.code} · {s.zone}</span>
-              <span className="font-mono text-[10px] text-slate-400">{s.platforms} PF</span>
-            </div>
-            <div className="mt-0.5 text-sm font-bold text-white">{s.name}</div>
-            <div className="mt-1 font-mono text-[11px] text-slate-400">
-              Walk PF 1→{Math.min(10, s.platforms)}: ~{s.walkingMatrix?.['1']?.[String(Math.min(10, s.platforms))] ?? 12}m · Fog {Math.round(s.fogSensitivity * 100)}%
-            </div>
-          </button>
-        ))}
+      <div className="overflow-x-auto rounded-[3px] border border-[#2e3338] bg-[#1d2023]">
+        <table className="w-full min-w-[540px] border-collapse text-left text-xs" style={mono}>
+          <thead>
+            <tr className="border-b border-[#2e3338] bg-[#1a1d20] text-[10px] uppercase text-[#9ca3af]">
+              <th className="px-3.5 py-2">Code</th>
+              <th className="px-3.5 py-2">Station</th>
+              <th className="px-3.5 py-2">Zone</th>
+              <th className="px-3.5 py-2">PF</th>
+              <th className="px-3.5 py-2">Walk 1→10</th>
+              <th className="px-3.5 py-2">Fog</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#2e3338]">
+            {stations.map((s) => (
+              <tr
+                key={s.code}
+                onClick={() => navigate(`/station/${encodeURIComponent(s.code)}`)}
+                className="cursor-pointer hover:bg-[#23272b]"
+              >
+                <td className="px-3.5 py-2 font-bold text-[#f59e0b]">{s.code}</td>
+                <td className="px-3.5 py-2 text-[#f3f4f6]">{s.name}</td>
+                <td className="px-3.5 py-2 text-[#9ca3af]">{s.zone}</td>
+                <td className="px-3.5 py-2 tabular-nums text-[#d1d5db]">{s.platforms}</td>
+                <td className="px-3.5 py-2 tabular-nums text-[#d1d5db]">
+                  {s.walkingMatrix?.['1']?.[String(Math.min(10, s.platforms))] ?? 12}m
+                </td>
+                <td className="px-3.5 py-2 tabular-nums text-[#9ca3af]">{Math.round(s.fogSensitivity * 100)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

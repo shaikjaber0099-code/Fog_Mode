@@ -18,7 +18,7 @@ interface AuthContextValue {
   signUp: (email: string, password: string, name: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   forgotPassword: (email: string) => Promise<AuthResult>;
-  signInWithGoogle: (portalHint: UserRole) => void;
+  signInWithGoogle: (portalHint: UserRole) => Promise<AuthResult>;
   hasRole: (role: UserRole) => boolean;
 }
 
@@ -70,9 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const signInWithGoogle = useCallback((portalHint: UserRole) => {
-    authProvider.signInWithGoogle(portalHint);
-  }, []);
+  const signInWithGoogle = useCallback(
+    (portalHint: UserRole) => authProvider.signInWithGoogle(portalHint),
+    [],
+  );
 
   const hasRole = useCallback(
     (role: UserRole) => authProvider.requireRole(role, session),

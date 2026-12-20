@@ -12,7 +12,7 @@ import { useAuth } from './AuthContext';
  */
 export function PassengerJourneySync() {
   const { user } = useAuth();
-  const { journey, snap, settings, addDelay } = useFogMode();
+  const { journey, trips, snap, settings, addDelay } = useFogMode();
   const lastInjectedRef = useRef<number>(0);
 
   // Persist user-scoped snapshot
@@ -35,7 +35,7 @@ export function PassengerJourneySync() {
 
   // Register active journey to shared opsStore immediately on change
   useEffect(() => {
-    if (!user) return;
+    if (!user || trips.length === 0) return;
     opsStore.registerPassengerJourney({
       userId: user.id,
       userName: user.name,
@@ -45,6 +45,7 @@ export function PassengerJourneySync() {
     });
   }, [
     user,
+    trips.length,
     journey,
     snap.evaluation.status,
     snap.evaluation.delayMinutes,

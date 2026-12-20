@@ -181,10 +181,17 @@ export const authProvider: AuthProvider = {
     };
   },
 
-  signInWithGoogle(portalHint: UserRole): void {
-    const redirectUri = `${window.location.origin}/api/auth/google/callback`;
-    const url = `/api/auth/google?redirectUri=${encodeURIComponent(redirectUri)}&portal=${portalHint}`;
-    window.location.assign(url);
+  async signInWithGoogle(portalHint: UserRole): Promise<AuthResult> {
+    const res = await apiFetch(`/auth/google?check=1&portal=${encodeURIComponent(portalHint)}`);
+    if (!res) {
+      return { ok: false, error: 'Google sign-in is not configured' };
+    }
+    const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok || !body.url) {
+      return { ok: false, error: body.error ?? 'Google sign-in is not configured' };
+    }
+    window.location.assign(body.url);
+    return { ok: true };
   },
 
   requireRole(role, session): boolean {

@@ -286,8 +286,8 @@ function loadPersisted(): PersistedSlice {
   const fallback: PersistedSlice = {
     onboardingDone: true,
     coachMarksDone: true,
-    trips: [defaultTrip],
-    activeTripId: defaultTrip.journey.id,
+    trips: [],
+    activeTripId: '',
     tickets: [],
     savedPassengers: SEED_PASSENGERS,
     history: SEED_HISTORY,
@@ -302,8 +302,7 @@ function loadPersisted(): PersistedSlice {
     const parsed = JSON.parse(raw) as Partial<PersistedSlice>;
 
     // Migrate any persisted live-mode hero trip back to the simulated hero journey
-    let trips =
-      Array.isArray(parsed.trips) && parsed.trips.length > 0 ? parsed.trips : fallback.trips;
+    let trips = Array.isArray(parsed.trips) ? parsed.trips : fallback.trips;
     let activeTripId = parsed.activeTripId ?? fallback.activeTripId;
 
     trips = trips.map((tr) => {
@@ -314,7 +313,7 @@ function loadPersisted(): PersistedSlice {
       return tr;
     });
 
-    if (!trips.some((tr) => tr.journey.id === activeTripId)) {
+    if (trips.length > 0 && !trips.some((tr) => tr.journey.id === activeTripId)) {
       activeTripId = trips[0].journey.id;
     }
 

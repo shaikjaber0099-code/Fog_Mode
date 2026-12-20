@@ -23,7 +23,8 @@ import {
 import { FogModeProvider, useFogMode } from './context/FogModeContext';
 import { NetworkExtensionProvider } from './context/NetworkExtensionContext';
 import { AuthGate, AuthProvider, PassengerJourneySync, UserHeaderChip } from './features/auth';
-import { CustomJourneyHydrator } from './features/custom-journey';
+import { CustomJourneyButton } from './features/custom-journey';
+import { EmptyJourneyGuard } from './features/journey-picker';
 import { t } from './i18n/strings';
 
 // Lazy-loaded pages
@@ -213,7 +214,7 @@ function RoutedShell() {
             </button>
 
             {/* Trip switcher dropdown (header) */}
-            {trips.length > 0 && (
+            {trips.length > 0 ? (
               <select
                 aria-label="Switch saved trip"
                 value={activeTrip?.journey.id ?? ''}
@@ -238,6 +239,8 @@ function RoutedShell() {
                 ))}
                 <option value="__new__">+ Add my trip…</option>
               </select>
+            ) : (
+              <CustomJourneyButton />
             )}
           </div>
 
@@ -325,7 +328,8 @@ function RoutedShell() {
               }}
             >
               <ErrorBoundary pageName={location.pathname}>
-                <Suspense fallback={<TicketSkeleton />}>
+                <EmptyJourneyGuard>
+                  <Suspense fallback={<TicketSkeleton />}>
                   <Routes location={location}>
                     <Route path="/" element={<LivePage mobile={mobile} />} />
                     <Route path="/plan" element={<PlanPage mobile={mobile} />} />
@@ -348,6 +352,7 @@ function RoutedShell() {
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
+                </EmptyJourneyGuard>
               </ErrorBoundary>
             </motion.div>
           </AnimatePresence>
@@ -408,7 +413,6 @@ export function App() {
           <AuthGate>
             <FogModeProvider>
               <PassengerJourneySync />
-              <CustomJourneyHydrator />
               <NetworkExtensionProvider>
                 <RoutedShell />
               </NetworkExtensionProvider>

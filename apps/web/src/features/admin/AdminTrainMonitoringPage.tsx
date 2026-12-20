@@ -14,7 +14,6 @@ export function AdminTrainMonitoringPage() {
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
 
-  // Add-train form state
   const [trainNo, setTrainNo] = useState('');
   const [trainName, setTrainName] = useState('');
   const [fromCode, setFromCode] = useState('SC');
@@ -23,7 +22,9 @@ export function AdminTrainMonitoringPage() {
   const [arr, setArr] = useState('06:30');
   const [delayMin, setDelayMin] = useState(0);
 
-  // Merge catalog moving positions + admin-added/overridden trains
+  const mono = { fontFamily: "'IBM Plex Mono', monospace" };
+  const heading = { fontFamily: "'Barlow Condensed', sans-serif" };
+
   const rows = useMemo(() => {
     const overrides = new Map(snapshot.trains.map((t) => [t.trainNo, t]));
     const catalogRows = dataSource.registry.trains
@@ -43,7 +44,6 @@ export function AdminTrainMonitoringPage() {
           delayMinutes: effectiveDelay,
           currentPos: pos?.currentPos ?? ([17.4344, 78.5013] as [number, number]),
           stopsCoords: (pos?.stops ?? []).map((s) => [s.lat, s.lng] as [number, number]),
-          source: ov ? ('admin' as const) : ('catalog' as const),
         };
       });
 
@@ -63,7 +63,6 @@ export function AdminTrainMonitoringPage() {
         delayMinutes: ov.delayMinutes,
         currentPos: pos,
         stopsCoords: f && t ? [[f.lat, f.lng], [t.lat, t.lng]] : [],
-        source: 'admin',
       });
     }
     return catalogRows;
@@ -89,7 +88,7 @@ export function AdminTrainMonitoringPage() {
         pos: r.currentPos,
         label: `${r.trainNo} (+${r.delayMinutes}m)`,
         pulse: r.trainNo === activeRow?.trainNo || r.delayMinutes >= 30,
-        pulseColor: r.delayMinutes >= 30 ? '#D64045' : r.delayMinutes >= 15 ? '#E8A317' : '#1F9D63',
+        pulseColor: r.delayMinutes >= 30 ? '#ef4444' : r.delayMinutes >= 15 ? '#f59e0b' : '#22c55e',
       })),
     [filtered, activeRow?.trainNo],
   );
@@ -125,95 +124,49 @@ export function AdminTrainMonitoringPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1
-            className="m-0 text-2xl font-bold text-white"
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: '0.06em' }}
-          >
-            TRAIN MONITORING ({filtered.length})
+          <h1 className="m-0 text-2xl font-bold uppercase tracking-wide text-[#f3f4f6]" style={heading}>
+            Train Monitoring ({filtered.length})
           </h1>
-          <p className="text-xs text-slate-400">
-            Live simulated positions on Leaflet map · Add trains or inject delays
+          <p className="text-[11px] text-[#9ca3af]" style={mono}>
+            MOVING SIMULATED POSITIONS · ADD TRAINS &amp; INJECT DELAYS
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowAdd((v) => !v)}
-          className="rounded-xl bg-[#2F6FDE] px-3.5 py-2 text-xs font-bold text-white"
+          className="rounded-[3px] border border-[#f59e0b] bg-[#23272b] px-3 py-1.5 text-xs font-bold text-[#f59e0b]"
+          style={mono}
         >
-          {showAdd ? 'Close form' : '+ Add train'}
+          {showAdd ? 'Close' : '+ Add train'}
         </button>
       </div>
 
       {showAdd && (
         <form
           onSubmit={handleAddTrain}
-          className="grid gap-2.5 rounded-2xl border border-white/15 bg-[#0E1B2C] p-4 sm:grid-cols-3"
+          className="grid gap-2 rounded-[3px] border border-[#2e3338] bg-[#1d2023] p-3 sm:grid-cols-3"
+          style={mono}
         >
-          <input
-            required
-            value={trainNo}
-            onChange={(e) => setTrainNo(e.target.value)}
-            placeholder="Train No (e.g. 12728)"
-            className="rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white"
-          />
-          <input
-            required
-            value={trainName}
-            onChange={(e) => setTrainName(e.target.value)}
-            placeholder="Train Name"
-            className="rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white"
-          />
+          <input required value={trainNo} onChange={(e) => setTrainNo(e.target.value)} placeholder="Train No" className="rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2.5 py-1.5 text-xs text-white" />
+          <input required value={trainName} onChange={(e) => setTrainName(e.target.value)} placeholder="Train Name" className="rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2.5 py-1.5 text-xs text-white" />
           <div className="grid grid-cols-2 gap-2">
-            <input
-              required
-              value={fromCode}
-              onChange={(e) => setFromCode(e.target.value)}
-              placeholder="From"
-              className="rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white uppercase"
-            />
-            <input
-              required
-              value={toCode}
-              onChange={(e) => setToCode(e.target.value)}
-              placeholder="To"
-              className="rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white uppercase"
-            />
+            <input required value={fromCode} onChange={(e) => setFromCode(e.target.value)} placeholder="From" className="rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2.5 py-1.5 text-xs uppercase text-white" />
+            <input required value={toCode} onChange={(e) => setToCode(e.target.value)} placeholder="To" className="rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2.5 py-1.5 text-xs uppercase text-white" />
           </div>
-          <input
-            type="time"
-            value={dep}
-            onChange={(e) => setDep(e.target.value)}
-            className="rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white"
-          />
-          <input
-            type="time"
-            value={arr}
-            onChange={(e) => setArr(e.target.value)}
-            className="rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white"
-          />
+          <input type="time" value={dep} onChange={(e) => setDep(e.target.value)} className="rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2.5 py-1.5 text-xs text-white" />
+          <input type="time" value={arr} onChange={(e) => setArr(e.target.value)} className="rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2.5 py-1.5 text-xs text-white" />
           <div className="flex gap-2">
-            <input
-              type="number"
-              min={0}
-              max={240}
-              value={delayMin}
-              onChange={(e) => setDelayMin(Number(e.target.value))}
-              placeholder="Delay min"
-              className="w-24 rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white"
-            />
-            <button type="submit" className="flex-1 rounded-xl bg-[#1F9D63] px-3 py-2 text-xs font-bold text-white">
-              Save train
-            </button>
+            <input type="number" min={0} max={240} value={delayMin} onChange={(e) => setDelayMin(Number(e.target.value))} className="w-20 rounded-[3px] border border-[#2e3338] bg-[#16181a] px-2 py-1.5 text-xs text-white" />
+            <button type="submit" className="flex-1 rounded-[3px] bg-[#22c55e] px-3 py-1.5 text-xs font-bold text-[#16181a]">Save</button>
           </div>
         </form>
       )}
 
-      {/* Live Map reusing existing GeoMap */}
-      <section className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-2.5">
-        <div className="fm-mapwrap" style={{ minHeight: 340 }}>
+      <section className="rounded-[3px] border border-[#2e3338] bg-[#1d2023] p-2">
+        <div className="fm-mapwrap" style={{ minHeight: 320 }}>
           <GeoMap
             theme="dark"
             base="streets"
@@ -221,65 +174,64 @@ export function AdminTrainMonitoringPage() {
             route={activeRow?.stopsCoords ?? []}
             markers={markers}
             trainPos={activeRow?.currentPos ?? null}
-            routeColor={activeRow && activeRow.delayMinutes >= 30 ? '#D64045' : '#60A5FA'}
-            height={340}
+            routeColor={activeRow && activeRow.delayMinutes >= 30 ? '#ef4444' : '#f59e0b'}
+            height={320}
           />
         </div>
       </section>
 
-      {/* Search & Table */}
-      <div className="rounded-2xl border border-white/10 bg-[#0E1B2C] p-3">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search train no, name, current or next station..."
-          className="mb-3 w-full rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white outline-none"
-        />
+      <div className="rounded-[3px] border border-[#2e3338] bg-[#1d2023]">
+        <div className="border-b border-[#2e3338] p-2.5" style={mono}>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter train no, name, or station..."
+            className="w-full rounded-[3px] border border-[#2e3338] bg-[#16181a] px-3 py-1.5 text-xs text-white outline-none"
+          />
+        </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[680px] border-collapse text-left text-xs" style={mono}>
             <thead>
-              <tr className="border-b border-white/10 font-mono text-[10px] uppercase text-slate-400">
-                <th className="py-2 pr-2">Train</th>
-                <th className="py-2 pr-2">Route</th>
-                <th className="py-2 pr-2">Current</th>
-                <th className="py-2 pr-2">Next</th>
-                <th className="py-2 pr-2">Delay</th>
-                <th className="py-2">Inject Delay</th>
+              <tr className="border-b border-[#2e3338] bg-[#1a1d20] text-[10px] uppercase text-[#9ca3af]">
+                <th className="px-3 py-2">Train</th>
+                <th className="px-3 py-2">Route</th>
+                <th className="px-3 py-2">Current</th>
+                <th className="px-3 py-2">Next</th>
+                <th className="px-3 py-2">Delay</th>
+                <th className="px-3 py-2">Inject Delay</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#2e3338]">
               {filtered.map((r) => (
                 <tr
                   key={r.trainNo}
                   onClick={() => setSelectedTrainNo(r.trainNo)}
-                  className="cursor-pointer border-b border-white/10 hover:bg-white/5"
+                  className="cursor-pointer hover:bg-[#23272b]"
                 >
-                  <td className="py-2 pr-2">
-                    <b className="font-mono text-white">{r.trainNo}</b>{' '}
-                    <span className="text-slate-300">{r.name}</span>
+                  <td className="px-3 py-2 tabular-nums">
+                    <b className="text-[#f3f4f6]">{r.trainNo}</b>{' '}
+                    <span className="text-[#9ca3af]">{r.name}</span>
                   </td>
-                  <td className="py-2 pr-2 font-mono text-slate-400">
-                    {r.fromCode} → {r.toCode}
-                  </td>
-                  <td className="py-2 pr-2 font-mono text-[#60A5FA]">{r.currentStation}</td>
-                  <td className="py-2 pr-2 font-mono text-slate-300">{r.nextStation}</td>
+                  <td className="px-3 py-2 text-[#9ca3af]">{r.fromCode} → {r.toCode}</td>
+                  <td className="px-3 py-2 text-[#e5e7eb]">{r.currentStation}</td>
+                  <td className="px-3 py-2 text-[#9ca3af]">{r.nextStation}</td>
                   <td
-                    className="py-2 pr-2 font-mono font-bold"
+                    className="px-3 py-2 font-bold tabular-nums"
                     style={{
-                      color: r.delayMinutes >= 30 ? '#F87171' : r.delayMinutes >= 12 ? '#FBBF24' : '#34D399',
+                      color: r.delayMinutes >= 30 ? '#ef4444' : r.delayMinutes >= 12 ? '#f59e0b' : '#22c55e',
                     }}
                   >
                     +{r.delayMinutes}m
                   </td>
-                  <td className="py-2" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex flex-wrap gap-1">
+                  <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-wrap gap-1 tabular-nums">
                       {[15, 30, 50].map((d) => (
                         <button
                           key={d}
                           type="button"
                           onClick={() => handleInjectDelay(r.trainNo, r.delayMinutes + d)}
-                          className="rounded border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-white hover:bg-white/15"
+                          className="rounded-[2px] border border-[#2e3338] bg-[#23272b] px-2 py-0.5 text-[10px] text-[#e5e7eb] hover:border-[#6b7280]"
                         >
                           +{d}m
                         </button>
@@ -287,7 +239,7 @@ export function AdminTrainMonitoringPage() {
                       <button
                         type="button"
                         onClick={() => handleInjectDelay(r.trainNo, 0)}
-                        className="rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:bg-white/10"
+                        className="rounded-[2px] border border-[#2e3338] px-2 py-0.5 text-[10px] text-[#9ca3af]"
                       >
                         Reset
                       </button>
