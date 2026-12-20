@@ -38,6 +38,7 @@ async function main() {
         path: url.pathname,
         query,
         body,
+        headers: req.headers as Record<string, string | undefined>,
       });
       res.writeHead(response.statusCode, response.headers);
       res.end(response.body);

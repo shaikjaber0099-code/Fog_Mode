@@ -6,12 +6,15 @@ import {
   SIMULATION_SCENARIOS,
 } from '@fog-mode/shared';
 import type { FogModeService } from './service.js';
+import { handleAuthRequest } from './auth/authRouter.js';
+import { handleOpsRequest } from './ops/opsRouter.js';
 
 export interface HttpRequest {
   method: string;
   path: string;
   query: Record<string, string | undefined>;
   body: string | null;
+  headers?: Record<string, string | undefined>;
 }
 
 export interface HttpResponse {
@@ -65,6 +68,15 @@ export async function handleApiRequest(
   }
 
   try {
+    if (path.startsWith('/auth/')) {
+      const authRes = await handleAuthRequest(req, path, corsOrigin);
+      if (authRes) return authRes;
+    }
+    if (path.startsWith('/ops/')) {
+      const opsRes = await handleOpsRequest(req, path, corsOrigin);
+      if (opsRes) return opsRes;
+    }
+
     // Health
     if (method === 'GET' && path === '/health') {
       const nowUtc = new Date().toISOString();

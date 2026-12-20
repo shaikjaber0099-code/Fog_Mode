@@ -22,6 +22,7 @@ import {
 } from './components/TrainTransition';
 import { FogModeProvider, useFogMode } from './context/FogModeContext';
 import { NetworkExtensionProvider } from './context/NetworkExtensionContext';
+import { AuthGate, AuthProvider, PassengerJourneySync, UserHeaderChip } from './features/auth';
 import { CustomJourneyHydrator } from './features/custom-journey';
 import { t } from './i18n/strings';
 
@@ -39,6 +40,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ de
 const StationsPage = lazy(() => import('./pages/StationsPage').then((m) => ({ default: m.StationsPage })));
 const StationDetailPage = lazy(() => import('./pages/StationDetailPage').then((m) => ({ default: m.StationDetailPage })));
 const TrainDetailPage = lazy(() => import('./pages/TrainDetailPage').then((m) => ({ default: m.TrainDetailPage })));
+const AdminPortalRoutes = lazy(() => import('./features/admin').then((m) => ({ default: m.AdminPortalRoutes })));
 
 function routeIndex(pathname: string): number {
   if (pathname.startsWith('/plan')) return 1;
@@ -127,6 +129,10 @@ function RoutedShell() {
   }, [location.pathname, location.hash]);
 
   const activeIdx = routeIndex(location.pathname);
+
+  if (location.pathname.startsWith('/admin')) {
+    return <Suspense fallback={<TicketSkeleton />}><AdminPortalRoutes /></Suspense>;
+  }
 
   return (
     <>
@@ -277,6 +283,7 @@ function RoutedShell() {
             >
               {strings.simulatedLabel}
             </span>
+            <UserHeaderChip />
             <button
               type="button"
               onClick={handleCycleTheme}
@@ -332,6 +339,12 @@ function RoutedShell() {
                     <Route path="/stations" element={<StationsPage />} />
                     <Route path="/station/:code" element={<StationDetailPage />} />
                     <Route path="/train/:number" element={<TrainDetailPage />} />
+                    <Route path="/app" element={<LivePage mobile={mobile} />} />
+                    <Route path="/app/plan" element={<PlanPage mobile={mobile} />} />
+                    <Route path="/app/book" element={<BookPage />} />
+                    <Route path="/app/alerts" element={<AlertsPage mobile={mobile} />} />
+                    <Route path="/app/settings" element={<SettingsPage />} />
+                    <Route path="/app/*" element={<LivePage mobile={mobile} />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </Suspense>
@@ -391,12 +404,17 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <FogModeProvider>
-          <CustomJourneyHydrator />
-          <NetworkExtensionProvider>
-            <RoutedShell />
-          </NetworkExtensionProvider>
-        </FogModeProvider>
+        <AuthProvider>
+          <AuthGate>
+            <FogModeProvider>
+              <PassengerJourneySync />
+              <CustomJourneyHydrator />
+              <NetworkExtensionProvider>
+                <RoutedShell />
+              </NetworkExtensionProvider>
+            </FogModeProvider>
+          </AuthGate>
+        </AuthProvider>
       </BrowserRouter>
     </MotionConfig>
   );
