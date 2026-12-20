@@ -188,7 +188,12 @@ function RoutedShell() {
           background: 'var(--ink)',
           color: 'var(--bg)',
           transform: toastMsg ? 'translate(-50%, 0)' : 'translate(-50%, -180%)',
-          transition: 'transform 0.45s cubic-bezier(0.2, 1.2, 0.3, 1)',
+          opacity: toastMsg ? 1 : 0,
+          visibility: toastMsg ? 'visible' : 'hidden',
+          pointerEvents: toastMsg ? 'auto' : 'none',
+          transition: toastMsg
+            ? 'transform 0.45s cubic-bezier(0.2, 1.2, 0.3, 1), opacity 0.2s ease, visibility 0s'
+            : 'transform 0.45s cubic-bezier(0.2, 1.2, 0.3, 1), opacity 0.2s ease, visibility 0s linear 0.45s',
         }}
       >
         {toastMsg}
