@@ -58,7 +58,7 @@ export function LoginPage() {
     setError(null);
     setNotice(null);
 
-    if (portal === 'passenger' && mode === 'signup' && password.length < 8) {
+    if (mode === 'signup' && password.length < 8) {
       setError('Password must be 8+ characters.');
       return;
     }
@@ -66,7 +66,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       const res =
-        portal === 'passenger' && mode === 'signup'
+        mode === 'signup'
           ? await signUp(email, password, name)
           : await signIn(email, password);
 
@@ -185,15 +185,15 @@ export function LoginPage() {
 
           {/* Email + Password credentials for both Admin and Passenger */}
           <form onSubmit={handleCredentialSubmit} className="space-y-3">
-            {portal === 'passenger' && mode === 'signup' && (
+            {mode === 'signup' && (
               <label className="block text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]" style={monoStyle}>
-                Full name
+                {portal === 'admin' ? 'Admin username' : 'Full name'}
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Passenger name"
+                  placeholder={portal === 'admin' ? 'Ops username' : 'Passenger name'}
                   className="mt-1 w-full rounded-[4px] border border-[#2d3136] bg-[#16181a] px-3 py-2 text-xs text-white outline-none focus:border-[#E8A317]"
                 />
               </label>
@@ -214,7 +214,7 @@ export function LoginPage() {
             <label className="block text-[11px] font-medium uppercase tracking-wider text-[#9ca3af]" style={monoStyle}>
               <div className="flex items-center justify-between">
                 <span>Password</span>
-                {portal === 'passenger' && mode === 'signup' && (
+                {mode === 'signup' && (
                   <span className="text-[10px] normal-case text-[#6b7280]">8+ characters</span>
                 )}
               </div>
@@ -222,7 +222,7 @@ export function LoginPage() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={portal === 'passenger' && mode === 'signup' ? 8 : 6}
+                  minLength={mode === 'signup' ? 8 : 6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -269,31 +269,37 @@ export function LoginPage() {
               {busy
                 ? 'Signing in…'
                 : portal === 'admin'
-                  ? 'Enter Control Room'
+                  ? mode === 'signup'
+                    ? 'Create admin account'
+                    : 'Enter Control Room'
                   : mode === 'signup'
                     ? 'Create account'
                     : 'Sign in with email'}
             </button>
           </form>
 
-          {portal === 'passenger' && (
-            <div
-              className="mt-4 flex items-center justify-between border-t border-[#2d3136] pt-3 text-[11px] text-[#9ca3af]"
-              style={monoStyle}
+          <div
+            className="mt-4 flex items-center justify-between border-t border-[#2d3136] pt-3 text-[11px] text-[#9ca3af]"
+            style={monoStyle}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMode((m) => (m === 'login' ? 'signup' : 'login'));
+                setError(null);
+                setNotice(null);
+              }}
+              className="hover:text-white hover:underline"
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setMode((m) => (m === 'login' ? 'signup' : 'login'));
-                  setError(null);
-                  setNotice(null);
-                }}
-                className="hover:text-white hover:underline"
-              >
-                {mode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
-              </button>
-            </div>
-          )}
+              {portal === 'admin'
+                ? mode === 'login'
+                  ? 'Create admin account'
+                  : 'Back to admin sign in'
+                : mode === 'login'
+                  ? 'Need an account? Sign up'
+                  : 'Already have an account? Sign in'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
