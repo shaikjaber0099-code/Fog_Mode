@@ -1,0 +1,190 @@
+/* Departure Board Design System — Tokens, Typography, Signature Surfaces & Motion */
+
+:root,
+[data-db-theme='light'] {
+  --db-paper: #f4f1ea;
+  --db-card: #fbf9f4;
+  --db-ink: #14171a;
+  --db-muted: #6b6f73;
+  --db-rule: #d9d4c7;
+  --db-accent: #0b3d91;
+  --db-green: #1f9d55;
+  --db-amber: #e0a100;
+  --db-red: #d64545;
+  --db-ticket-shadow: 3px 3px 0 rgba(20, 23, 26, 0.12);
+
+  --db-font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --db-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --db-font-sans: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+
+  --db-text-12: 12px;
+  --db-text-14: 14px;
+  --db-text-16: 16px;
+  --db-text-20: 20px;
+  --db-text-28: 28px;
+  --db-text-44: 44px;
+  --db-text-72: 72px;
+
+  --db-radius-sm: 2px;
+  --db-radius-md: 4px;
+  --db-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-db-theme='dark'],
+.db-dark {
+  --db-paper: #121416;
+  --db-card: #1a1d20;
+  --db-ink: #e8e6df;
+  --db-muted: #9a9890;
+  --db-rule: #2a2e33;
+  --db-accent: #0b3d91;
+  --db-green: #1f9d55;
+  --db-amber: #e0a100;
+  --db-red: #d64545;
+  --db-ticket-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.db-display {
+  font-family: var(--db-font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.db-mono {
+  font-family: var(--db-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.db-sans {
+  font-family: var(--db-font-sans);
+}
+
+/* Ticket card with perforated edge notches & hard offset shadow */
+.db-ticket {
+  position: relative;
+  background: var(--db-card);
+  color: var(--db-ink);
+  border: 1px solid var(--db-rule);
+  border-radius: var(--db-radius-md);
+  box-shadow: var(--db-ticket-shadow);
+}
+
+.db-ticket-divider {
+  border-top: 1px dashed var(--db-rule);
+  position: relative;
+}
+
+.db-ticket-divider::before,
+.db-ticket-divider::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--db-paper);
+  border: 1px solid var(--db-rule);
+}
+
+.db-ticket-divider::before {
+  left: -7px;
+}
+
+.db-ticket-divider::after {
+  right: -7px;
+}
+
+/* Departure-board table */
+.db-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--db-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--db-text-12);
+}
+
+.db-table th {
+  text-align: left;
+  font-family: var(--db-font-display);
+  font-size: var(--db-text-12);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--db-muted);
+  border-bottom: 1px solid var(--db-rule);
+  padding: 8px 12px;
+}
+
+.db-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--db-rule);
+  color: var(--db-ink);
+}
+
+.db-table tbody tr:nth-child(even) {
+  background: rgba(128, 128, 128, 0.04);
+}
+
+@keyframes dbFlapIn {
+  0% {
+    opacity: 0;
+    transform: rotateX(-75deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0deg);
+  }
+}
+
+.db-flap-digit {
+  display: inline-block;
+  transform-origin: center top;
+  animation: dbFlapIn 250ms var(--db-ease) both;
+}
+
+@keyframes dbStampIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.22) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+}
+
+.db-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  border-radius: var(--db-radius-sm);
+  font-family: var(--db-font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transform: rotate(-2deg);
+  animation: dbStampIn 300ms var(--db-ease) both;
+}
+
+@keyframes dbRowFlash {
+  0% {
+    background-color: rgba(224, 161, 0, 0.22);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.db-row-flash {
+  animation: dbRowFlash 300ms var(--db-ease) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-flap-digit,
+  .db-stamp,
+  .db-row-flash {
+    animation: none !important;
+  }
+}
