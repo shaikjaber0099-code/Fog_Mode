@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    'import.meta.env.ADMIN_EMAILS': JSON.stringify(
+      process.env.ADMIN_EMAILS ?? process.env.VITE_ADMIN_EMAILS ?? '',
+    ),
+  },
   server: {
     port: 5173,
     proxy: {

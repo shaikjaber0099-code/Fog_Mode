@@ -28,6 +28,5 @@ export interface AuthProvider {
   signUp(email: string, password: string, name: string): Promise<AuthResult>;
   signOut(): Promise<void>;
   forgotPassword(email: string): Promise<AuthResult>;
-  signInWithGoogle(portalHint: UserRole): Promise<AuthResult>;
   requireRole(role: UserRole, session: AuthSession | null): boolean;
 }
