@@ -17,6 +17,7 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string, name: string) => Promise<AuthResult>;
+  signInWithGoogle: () => Promise<AuthResult>;
   signOut: () => Promise<void>;
   forgotPassword: (email: string) => Promise<AuthResult>;
   hasRole: (role: UserRole) => boolean;
@@ -46,7 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const sb = getSupabaseClient();
     const sub = sb?.auth.onAuthStateChange((_event, nextSession) => {
-      if (active) setSession(mapSupabaseSession(nextSession));
+      mapSupabaseSession(nextSession).then((mapped) => {
+        if (active) setSession(mapped);
+      });
     });
 
     return () => {
@@ -77,6 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const signInWithGoogle = useCallback(() => authProvider.signInWithGoogle(), []);
+
   const hasRole = useCallback(
     (role: UserRole) => authProvider.requireRole(role, session),
     [session],
@@ -89,11 +94,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signIn,
       signUp,
+      signInWithGoogle,
       signOut,
       forgotPassword,
       hasRole,
     }),
-    [session, loading, signIn, signUp, signOut, forgotPassword, hasRole],
+    [session, loading, signIn, signUp, signInWithGoogle, signOut, forgotPassword, hasRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

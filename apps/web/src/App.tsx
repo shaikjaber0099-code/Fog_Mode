@@ -333,6 +333,7 @@ function RoutedShell() {
                   <Suspense fallback={<TicketSkeleton />}>
                   <Routes location={location}>
                     <Route path="/" element={<LivePage mobile={mobile} />} />
+                    <Route path="/live" element={<LivePage mobile={mobile} />} />
                     <Route path="/plan" element={<PlanPage mobile={mobile} />} />
                     <Route path="/book" element={<BookPage />} />
                     <Route path="/alerts" element={<AlertsPage mobile={mobile} />} />

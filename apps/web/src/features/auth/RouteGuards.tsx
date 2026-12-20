@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TicketSkeleton } from '../../components/TicketSkeleton';
 import { useAuth } from './AuthContext';
+import { AuthCallbackPage } from './AuthCallbackPage';
 import { ForbiddenPage } from './ForbiddenPage';
 import { LoginPage } from './LoginPage';
 
@@ -24,6 +25,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </div>
       </div>
     );
+  }
+
+  if (pathname === '/auth/callback') {
+    return <AuthCallbackPage />;
   }
 
   if (pathname === '/403') {

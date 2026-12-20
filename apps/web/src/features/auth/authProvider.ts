@@ -19,22 +19,42 @@ function sanitize(s: string): string {
   return s.replace(/[<>&"'`]/g, '').trim().slice(0, 60);
 }
 
-export function mapSupabaseSession(sbSession: Session | null): AuthSession | null {
+async function resolveRole(userId: string, email: string): Promise<UserRole> {
+  const sb = getSupabaseClient();
+  if (sb) {
+    try {
+      const { data } = await sb
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
+      if (data?.role === 'admin') return 'admin';
+      if (data?.role === 'passenger') return 'passenger';
+    } catch {
+      // Fallback to ADMIN_EMAILS if profiles table is not queried/available
+    }
+  }
+  return getAdminEmails().has(email) ? 'admin' : 'passenger';
+}
+
+export async function mapSupabaseSession(sbSession: Session | null): Promise<AuthSession | null> {
   if (!sbSession?.user?.email) return null;
   const email = sbSession.user.email.toLowerCase();
-  const role: UserRole = getAdminEmails().has(email) ? 'admin' : 'passenger';
+  const role = await resolveRole(sbSession.user.id, email);
   const metaName =
     (sbSession.user.user_metadata?.full_name as string | undefined) ||
     (sbSession.user.user_metadata?.name as string | undefined) ||
     email.split('@')[0];
+  const avatarUrl =
+    (sbSession.user.user_metadata?.avatar_url as string | undefined) ?? null;
 
   const user: AuthUser = {
     id: sbSession.user.id,
     email,
     name: sanitize(metaName) || email.split('@')[0],
-    avatarUrl: null,
+    avatarUrl,
     role,
-    provider: 'email',
+    provider: 'google',
   };
 
   const now = Math.floor(Date.now() / 1000);
@@ -54,24 +74,35 @@ export const authProvider: AuthProvider = {
     return mapSupabaseSession(data.session);
   },
 
+  async signInWithGoogle(): Promise<AuthResult> {
+    const sb = getSupabaseClient();
+    if (!sb) {
+      return { ok: false, error: 'Supabase is not configured (missing VITE_SUPABASE_ANON_KEY).' };
+    }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  },
+
   async signIn(email: string, password: string): Promise<AuthResult> {
     const sb = getSupabaseClient();
     if (!sb) {
       return { ok: false, error: 'Supabase is not configured (missing VITE_SUPABASE_ANON_KEY).' };
     }
-    const cleanEmail = email.trim().toLowerCase();
     const { data, error } = await sb.auth.signInWithPassword({
-      email: cleanEmail,
+      email: email.trim().toLowerCase(),
       password,
     });
-    if (error) {
-      return { ok: false, error: error.message };
-    }
-    const session = mapSupabaseSession(data.session);
-    if (!session) {
-      return { ok: false, error: 'Unable to establish session.' };
-    }
-    return { ok: true, session };
+    if (error) return { ok: false, error: error.message };
+    const session = await mapSupabaseSession(data.session);
+    return session ? { ok: true, session } : { ok: false, error: 'Unable to establish session.' };
   },
 
   async signUp(email: string, password: string, name: string): Promise<AuthResult> {
@@ -79,26 +110,14 @@ export const authProvider: AuthProvider = {
     if (!sb) {
       return { ok: false, error: 'Supabase is not configured (missing VITE_SUPABASE_ANON_KEY).' };
     }
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = sanitize(name) || cleanEmail.split('@')[0];
     const { data, error } = await sb.auth.signUp({
-      email: cleanEmail,
+      email: email.trim().toLowerCase(),
       password,
-      options: {
-        data: { full_name: cleanName },
-      },
+      options: { data: { full_name: sanitize(name) } },
     });
-    if (error) {
-      return { ok: false, error: error.message };
-    }
-    const session = mapSupabaseSession(data.session);
-    if (!session) {
-      return {
-        ok: true,
-        message: 'Account created. Check your email to confirm your account, then sign in.',
-      };
-    }
-    return { ok: true, session };
+    if (error) return { ok: false, error: error.message };
+    const session = await mapSupabaseSession(data.session);
+    return session ? { ok: true, session } : { ok: true, message: 'Check your email to confirm.' };
   },
 
   async signOut(): Promise<void> {
@@ -112,20 +131,10 @@ export const authProvider: AuthProvider = {
     if (!sb) {
       return { ok: false, error: 'Supabase is not configured (missing VITE_SUPABASE_ANON_KEY).' };
     }
-    const cleanEmail = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return { ok: false, error: 'Enter a valid email address.' };
-    }
-    const { error } = await sb.auth.resetPasswordForEmail(cleanEmail, {
+    const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: `${window.location.origin}/login`,
     });
-    if (error) {
-      return { ok: false, error: error.message };
-    }
-    return {
-      ok: true,
-      message: 'Password reset instructions sent to your email.',
-    };
+    return error ? { ok: false, error: error.message } : { ok: true, message: 'Reset email sent.' };
   },
 
   requireRole(role, session): boolean {
